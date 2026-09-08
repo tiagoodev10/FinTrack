@@ -144,6 +144,14 @@ class UserService {
     await user.save();
     return user;
 }
+  //DELETE 
+  async Delete(id) {
+    const user = await User.findByPk(id);
+    if (!user) {
+        throw new Error('Usuário não encontrado');
+    }
+    await user.destroy();
+}
 }
 
  module.exports = new UserController();

@@ -1,18 +1,17 @@
 
 const express = require("express");
-
-const UserController = require("../controllers/UserController");
+const authRoutes = require("./AuthRoutes");
+const userRoutes = require("./userRoutes");
+const productRoutes = require("./productRoutes");
+const searchRoutes = require("./SearchRoutes");
+const favoriteRoutes = require("./favoriteRoutes");
 
 const router = express.Router();
 
-router.post("/", UserController.create);
+router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
+router.use("/products", productRoutes);
+router.use("/search", searchRoutes);
+router.use("/favorites", favoriteRoutes);
 
-router.get("/", UserController.findAll);
-
-router.get("/:id", UserController.findOne);
-
-router.put("/:id", UserController.update);
-
-router.delete("/:id", UserController.delete);
-
- module.exports = router;
+module.exports = router;
