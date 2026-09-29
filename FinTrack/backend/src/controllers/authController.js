@@ -1,7 +1,7 @@
 //Controller de autenticação
 //Base( vou mudar conforme o tempo)
 
-const bycript = require("bycript");
+const bycript = require("bcript");
 const jwt = require("jsonwebtoken");
 
 class AuthController {
