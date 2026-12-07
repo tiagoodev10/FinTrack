@@ -2,17 +2,17 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"Store",
 	{
 		id_sto: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		name_stores: {
-			type: DataTypes.STRING(255),
+			type: DataTypes.STRING(150),
 			allowNull: false
 		},
 		is_active: {
 			type: DataTypes.BOOLEAN,
-			allowNull: true,
+			allowNull: false,
 			defaultValue: true
 		},
 		domain: {
@@ -23,6 +23,8 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	},
 	{
 		tableName: "stores",
-		timestamps: false
+		timestamps: true,
+		createdAt: "created_at",
+		updatedAt: "updated_at"
 	}
 );

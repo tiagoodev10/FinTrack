@@ -2,12 +2,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"ProductOffer",
 	{
 		id_prodof: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		id_prod: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "products",
@@ -17,7 +17,7 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			onUpdate: "CASCADE"
 		},
 		id_sto: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "stores",
@@ -27,25 +27,26 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			onUpdate: "CASCADE"
 		},
 		price: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(12, 2),
 			allowNull: false
 		},
 		original_price: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(12, 2),
 			allowNull: true
 		},
 		shipping_price: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(12, 2),
 			allowNull: true,
-			defaultValue: 0
+			defaultValue: null
 		},
 		url: {
-			type: DataTypes.STRING(500),
+			type: DataTypes.STRING(2048),
 			allowNull: false
 		},
 		availability: {
 			type: DataTypes.ENUM("baixa", "media", "alta"),
-			allowNull: true
+			allowNull: false,
+			defaultValue: "alta"
 		},
 		last_checked_at: {
 			type: DataTypes.DATE,

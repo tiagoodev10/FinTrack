@@ -2,12 +2,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"FavoriteProduct",
 	{
 		id: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		id_user: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "users",
@@ -17,7 +17,7 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			onUpdate: "CASCADE"
 		},
 		id_prod: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "products",
@@ -38,8 +38,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 		indexes: [
 			{
 				unique: true,
-				name: "unique_favorite",
+				name: "uq_user_product",
 				fields: ["id_user", "id_prod"]
+			},
+			{
+				name: "idx_favorites_product",
+				fields: ["id_prod"]
 			}
 		]
 	}

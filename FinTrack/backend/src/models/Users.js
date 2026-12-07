@@ -2,20 +2,20 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"User",
 	{
 		id_user: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		name_user: {
-			type: DataTypes.STRING(250),
+			type: DataTypes.STRING(120),
 			allowNull: false
 		},
 		password_hash: {
-			type: DataTypes.STRING(250),
+			type: DataTypes.STRING(255),
 			allowNull: false
 		},
 		email: {
-			type: DataTypes.STRING(250),
+			type: DataTypes.STRING(255),
 			allowNull: false,
 			unique: true
 		},

@@ -1,19 +1,24 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
+const authenticate = (req, res, next) => {
+	const authorization = req.get("authorization");
+	const [scheme, token] = authorization?.split(" ") ?? [];
 
-const authMiddleware = async (req, res, next) => {
-    const authHeader = req.header.autorization;
-    if (!authHeader) {
-        return res.status(401).json({ message: 'Token não fornecido' });
-    }
+	if (scheme !== "Bearer" || !token) {
+		return res.status(401).json({ message: "Autenticação necessária." });
+	}
 
-    const token = authHeader.split(' ')[1];
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.userId = decoded.id;
-        next();
-    } catch (error){
-        return res.status(401).json({ message: 'Token inválido' });
-    }
-}
-module.exports = authMiddleware;
+	try {
+		const payload = jwt.verify(token, process.env.JWT_SECRET);
+		if (!payload || typeof payload !== "object" || !Number.isInteger(payload.id_user)) {
+			return res.status(401).json({ message: "Token inválido." });
+		}
+
+		req.user = { id_user: payload.id_user };
+		return next();
+	} catch {
+		return res.status(401).json({ message: "Token inválido ou expirado." });
+	}
+};
+
+module.exports = authenticate;

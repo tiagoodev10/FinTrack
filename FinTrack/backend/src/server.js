@@ -1,42 +1,25 @@
-const express = require('express');
-const cors = require('cors');
-const dotenv = require('dotenv');
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
-const index = require('./routes/index.js');
-const AuthRoutes = require('./routes/AuthRoutes.js');
-const userRoutes = require('./routes/userRoutes.js');
-const productRoutes = require('./routes/productRoutes.js');
-const favoriteRoutes = require('./routes/favoriteRoutes.js');
-dotenv.config();
+const app = require("./app");
+const { sequelize } = require("./config/database");
+const logger = require("./utils/logger");
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const port = Number(process.env.PORT || 3000);
 
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use('/api', index);
-app.use('/api/auth', AuthRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/favorites', favoriteRoutes);
-
-app.get('/', (req, res) => {
-  res.send('Bem-vindo ao FinTrack API!');
-});
-
-app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'UP' });
-    });
-
-    app.use((req, res) => {
-        res.status(404).json({ message: 'Endpoint não encontrado' });
-    });
-
-    app.use((err, req, res, next) => {
-        console.error(err.stack);
-        res.status(500).json({ message: 'Erro interno do servidor' });
-    });
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta http://localhost:${PORT}`);
-});
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+	logger.error("Configuração inválida: JWT_SECRET precisa ter pelo menos 32 caracteres");
+	process.exitCode = 1;
+} else {
+	sequelize.authenticate()
+		.then(() => {
+			logger.info("Conexão com o banco de dados estabelecida");
+			app.listen(port, () => {
+				logger.info("Servidor iniciado", { port, url: `http://localhost:${port}` });
+			});
+		})
+		.catch((error) => {
+			logger.error("Não foi possível conectar ao banco de dados", error);
+			process.exitCode = 1;
+		});
+}

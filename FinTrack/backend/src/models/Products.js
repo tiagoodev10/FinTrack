@@ -2,7 +2,7 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"Product",
 	{
 		id_prod: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
@@ -15,21 +15,18 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			allowNull: true
 		},
 		brand: {
-			type: DataTypes.STRING(255),
+			type: DataTypes.STRING(120),
 			allowNull: true
 		},
-	    model: {
-			type: DataTypes.STRING(255),
+		model: {
+			type: DataTypes.STRING(120),
 			allowNull: true
-		},
-		price: {
-			type: DataTypes.DECIMAL(10, 2),
-			allowNull: false
-		},
-		
+		}
 	},
 	{
 		tableName: "products",
-		timestamps: false
+		timestamps: true,
+		createdAt: "created_at",
+		updatedAt: "updated_at"
 	}
 );
