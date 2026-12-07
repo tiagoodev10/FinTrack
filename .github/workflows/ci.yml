@@ -14,9 +14,10 @@ on:
 permissions:
   contents: read
 
-# Cancela uma execução antiga quando uma nova execução da mesma branch/PR começa.
+# Cancela uma execução antiga do mesmo tipo de evento, sem um dispatch manual
+# cancelar uma execução de push ou pull request da mesma branch.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,12 +47,11 @@ jobs:
         id: dependencies
         run: npm ci
 
-      # Lista vulnerabilidades no log. O job continua para também executar os testes;
-      # o resumo final ainda reprova o job se a auditoria encontrar problemas.
+      # Falha diretamente neste passo se encontrar vulnerabilidades altas/críticas.
+      # As etapas com always() ainda executam os testes para completar o diagnóstico.
       - name: Backend | audit dependencies (npm audit)
         id: audit
         run: npm audit --audit-level=high
-        continue-on-error: true
 
       # Executa mesmo se a auditoria falhar, mas somente se npm ci tiver funcionado.
       - name: Backend | run tests (npm test)
@@ -59,8 +59,8 @@ jobs:
         if: always() && steps.dependencies.outcome == 'success'
         run: npm test
 
-      # Sempre publica o resultado das etapas. O job falha se qualquer verificação
-      # não terminar com sucesso; veja o log da etapa indicada para corrigir o erro.
+      # Sempre publica o resultado das etapas. A própria etapa com erro marca o job
+      # como falho; consulte o log dessa etapa para ver a causa.
       - name: Backend | summarize results
         if: always()
         env:
@@ -77,11 +77,6 @@ jobs:
             echo "| Dependency audit (`npm audit`) | $AUDIT_RESULT |"
             echo "| Tests (`npm test`) | $TESTS_RESULT |"
           } >> "$GITHUB_STEP_SUMMARY"
-
-          if [[ "$DEPENDENCIES_RESULT" != "success" || "$AUDIT_RESULT" != "success" || "$TESTS_RESULT" != "success" ]]; then
-            echo "::error::Backend CI failed. Review the failed backend step logs above."
-            exit 1
-          fi
 
   # Verifica dependências, testes e build de produção do frontend Angular.
   frontend:
@@ -109,12 +104,11 @@ jobs:
         id: dependencies
         run: npm ci
 
-      # Lista vulnerabilidades no log. O job continua para também executar testes/build;
-      # o resumo final ainda reprova o job se a auditoria encontrar problemas.
+      # Falha diretamente neste passo se encontrar vulnerabilidades altas/críticas.
+      # As etapas com always() ainda executam testes e build para completar o diagnóstico.
       - name: Frontend | audit dependencies (npm audit)
         id: audit
         run: npm audit --audit-level=high
-        continue-on-error: true
 
       # --watch=false faz os testes terminarem no CI em vez de iniciar modo interativo.
       - name: Frontend | run tests (npm test)
@@ -128,7 +122,8 @@ jobs:
         if: always() && steps.dependencies.outcome == 'success'
         run: npm run build
 
-      # Sempre publica o resultado de cada etapa e reprova o job se alguma falhar.
+      # Sempre publica o resultado das etapas. A própria etapa com erro marca o job
+      # como falho; consulte o log dessa etapa para ver a causa.
       - name: Frontend | summarize results
         if: always()
         env:
@@ -148,7 +143,3 @@ jobs:
             echo "| Production build (\`npm run build\`) | $BUILD_RESULT |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          if [[ "$DEPENDENCIES_RESULT" != "success" || "$AUDIT_RESULT" != "success" || "$TESTS_RESULT" != "success" || "$BUILD_RESULT" != "success" ]]; then
-            echo "::error::Frontend CI failed. Review the failed frontend step logs above."
-            exit 1
-          fi
