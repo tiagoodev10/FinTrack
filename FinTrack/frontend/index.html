@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101712">
+  <meta name="description" content="Compare preços de produtos e descubra onde economizar nas suas compras.">
+  <title>FinTrack — compare e economize</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/search.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="FinTrack, início">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 10.5h22l-2 14H7l-2-14Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M11 11V8a5 5 0 0 1 10 0v3M11 16v4m5-4v4m5-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-copy"><strong>FinTrack</strong><small>COMPRE MELHOR</small></span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      <a href="#comparacao">Comparar preços</a>
+      <a href="#como-funciona">Como funciona</a>
+    </nav>
+
+    <button class="theme-toggle" id="theme-toggle" type="button" data-theme-target="light" aria-label="Ativar tema claro" title="Ativar tema claro">
+      <svg data-theme-icon="light" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2m0 12.4v2M1.8 10h2m12.4 0h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg data-theme-icon="dark" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.8 12.4A7.2 7.2 0 0 1 7.6 3.2a7.3 7.3 0 1 0 9.2 9.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span class="theme-toggle-label" id="theme-toggle-label">Tema claro</span>
+    </button>
+
+    <a class="header-action" href="#comparacao">
+      <span class="header-action-wide">Começar a economizar</span>
+      <span class="header-action-compact">Economizar</span>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> ECONOMIA QUE FAZ DIFERENÇA</div>
+          <h1 id="hero-title">O mesmo produto.<br><span>Um preço menor.</span></h1>
+          <p>Compare preços em diferentes lojas e encontre a melhor oferta antes de fechar a sua compra.</p>
+
+          <form class="search-form" id="search-form" role="search">
+            <label class="sr-only" for="product-search">Qual produto você está procurando?</label>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="product-search" name="product" type="search" value="Leite integral" placeholder="Ex.: café, arroz, leite..." autocomplete="off" required>
+            <button type="submit">Buscar preços <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="search-error" id="search-error" role="alert" hidden>Digite o nome de um produto para pesquisar.</p>
+
+          <div class="popular-searches">
+            <span>Em alta:</span>
+            <button type="button" class="suggestion-chip" data-query="Arroz">Arroz</button>
+            <button type="button" class="suggestion-chip" data-query="Café">Café</button>
+            <button type="button" class="suggestion-chip" data-query="Azeite">Azeite</button>
+            <button type="button" class="suggestion-chip" data-query="Óleo">Óleo</button>
+          </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="Prévia ilustrativa de oferta">
+          <div class="preview-top">
+            <span class="preview-status"><i></i> PRÉVIA DE OFERTA</span>
+            <span class="preview-mark" aria-hidden="true">↗</span>
+          </div>
+          <div class="preview-product">
+            <span class="preview-product-icon" id="preview-product-icon" aria-hidden="true">🥛</span>
+            <span><strong id="preview-product-name">Leite integral</strong><small>Encontrado em 4 lojas</small></span>
+          </div>
+          <div class="preview-price">
+            <div><strong id="preview-price-value">R$ 5,79</strong><span>menor preço</span></div>
+            <span class="preview-discount" id="preview-discount">-16%</span>
+          </div>
+          <div class="preview-chart" id="preview-chart" role="group" aria-label="Comparativo ilustrativo de preços entre lojas">
+            <button class="preview-bar" type="button" aria-label="Assaí Atacadista">
+              <span class="preview-tooltip"></span>
+              <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
+              <span class="preview-bar-label"></span>
+            </button>
+            <button class="preview-bar" type="button" aria-label="Carrefour">
+              <span class="preview-tooltip"></span>
+              <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
+              <span class="preview-bar-label"></span>
+            </button>
+            <button class="preview-bar" type="button" aria-label="Atacadão">
+              <span class="preview-tooltip"></span>
+              <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
+              <span class="preview-bar-label"></span>
+            </button>
+            <button class="preview-bar" type="button" aria-label="Pão de Açúcar">
+              <span class="preview-tooltip"></span>
+              <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
+              <span class="preview-bar-label"></span>
+            </button>
+          </div>
+          <div class="preview-foot"><span class="preview-store-mark" id="preview-store-mark">A</span><span><strong id="preview-store-name">Assaí Atacadista</strong><small>Menor preço entre as lojas</small></span><span class="preview-check" aria-hidden="true">✓</span></div>
+        </aside>
+      </div>
+      <div class="hero-bottom-line" aria-hidden="true"></div>
+    </section>
+
+    <section class="benefits" aria-label="Benefícios">
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 17 9 12l3 3 7-8m-6 0h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span><strong>Melhor preço primeiro</strong><small>Encontre a oferta que vale mais</small></span>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16v13H4zM8 7V5h8v2m-8 5h8m-8 4h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span><strong>Lojas em um só lugar</strong><small>Compare sem abrir várias abas</small></span>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m6-14c0-1.7-2.7-3-6-3S6 5.3 6 7s2.7 3 6 3 6 1.3 6 3-2.7 4-6 4-6-1.3-6-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span><strong>Economia sem esforço</strong><small>Escolhas melhores começam aqui</small></span>
+      </div>
+    </section>
+
+    <section class="comparison-section" id="comparacao" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker"><span></span> COMPARAÇÃO DE PREÇOS</div>
+          <h2 id="results-title" tabindex="-1">Ofertas para <span id="searched-product">Leite integral</span></h2>
+          <p class="results-subtitle">Preços demonstrativos para você conhecer a experiência.</p>
+        </div>
+        <div class="result-count"><span class="live-dot"></span><span id="store-count">4 lojas comparadas</span></div>
+      </div>
+
+      <article class="best-offer" id="best-offer" aria-label="Melhor oferta">
+        <div class="best-ribbon"><span aria-hidden="true">✦</span> MELHOR PREÇO</div>
+        <div class="best-product">
+          <div class="product-visual best-visual" id="best-visual" aria-hidden="true">🥛</div>
+          <div class="best-product-copy">
+            <span class="best-label">A MELHOR OFERTA ESTÁ AQUI</span>
+            <h3 id="best-product-name">Leite integral</h3>
+            <p class="best-store-line"><span class="store-logo" id="best-store-logo" aria-hidden="true">A</span><span id="best-store-name">Assaí Atacadista</span></p>
+          </div>
+        </div>
+        <div class="best-price">
+          <span>Menor preço</span>
+          <strong id="best-price-value">R$ 5,79</strong>
+          <small id="best-saving">Você economiza até 16%</small>
+        </div>
+        <button type="button" class="offer-button best-offer-button" data-offer-action>Ver oferta <span aria-hidden="true">↗</span></button>
+      </article>
+
+      <div class="offers-heading">
+        <div>
+          <h3>Todas as ofertas</h3>
+          <p>Ordenadas do menor para o maior preço</p>
+        </div>
+        <span class="sort-label"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M6 10h8m-6 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Menor preço</span>
+      </div>
+      <div class="offer-grid" id="offer-grid" aria-live="polite"></div>
+      <p class="demo-note"><span aria-hidden="true">ⓘ</span> Os preços e as ofertas desta demonstração são ilustrativos.</p>
+    </section>
+
+    <section class="how-it-works" id="como-funciona">
+      <div class="how-heading">
+        <div class="section-kicker"><span></span> SIMPLES ASSIM</div>
+        <h2>Comprar bem começa<br>com uma boa comparação.</h2>
+      </div>
+      <div class="how-steps">
+        <div class="step"><span>01</span><div><strong>Busque o produto</strong><p>Digite o que você quer encontrar.</p></div></div>
+        <div class="step"><span>02</span><div><strong>Compare as ofertas</strong><p>Veja preços de diferentes lojas.</p></div></div>
+        <div class="step"><span>03</span><div><strong>Escolha e economize</strong><p>Encontre o melhor custo para você.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#" aria-label="FinTrack, início">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 10.5h22l-2 14H7l-2-14Z" stroke="currentColor" stroke-width="2"/><path d="M11 11V8a5 5 0 0 1 10 0v3M11 16v4m5-4v4m5-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="brand-copy"><strong>FinTrack</strong><small>COMPRE MELHOR</small></span>
+    </a>
+    <p>Compare com calma. Compre com inteligência.</p>
+    <span class="footer-caption">PREÇOS DEMONSTRATIVOS</span>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
