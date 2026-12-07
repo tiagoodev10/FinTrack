@@ -1,0 +1,154 @@
+name: CI
+
+# Executa automaticamente em pull requests e pushes para main/master.
+# workflow_dispatch também permite iniciar a verificação manualmente pelo GitHub.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+# Permissão mínima necessária para baixar o código do repositório.
+permissions:
+  contents: read
+
+# Cancela uma execução antiga quando uma nova execução da mesma branch/PR começa.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Verifica dependências e testes do backend sem precisar de um banco de dados.
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: FinTrack/backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          # O cache usa o lockfile do backend; atualize o caminho se mover o projeto.
+          cache-dependency-path: FinTrack/backend/package-lock.json
+
+      # npm ci instala exatamente o que está no package-lock.json.
+      # Se falhar, confira se package.json e package-lock.json estão sincronizados.
+      - name: Backend | install locked dependencies (npm ci)
+        id: dependencies
+        run: npm ci
+
+      # Lista vulnerabilidades no log. O job continua para também executar os testes;
+      # o resumo final ainda reprova o job se a auditoria encontrar problemas.
+      - name: Backend | audit dependencies (npm audit)
+        id: audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      # Executa mesmo se a auditoria falhar, mas somente se npm ci tiver funcionado.
+      - name: Backend | run tests (npm test)
+        id: tests
+        if: always() && steps.dependencies.outcome == 'success'
+        run: npm test
+
+      # Sempre publica o resultado das etapas. O job falha se qualquer verificação
+      # não terminar com sucesso; veja o log da etapa indicada para corrigir o erro.
+      - name: Backend | summarize results
+        if: always()
+        env:
+          DEPENDENCIES_RESULT: ${{ steps.dependencies.outcome }}
+          AUDIT_RESULT: ${{ steps.audit.outcome }}
+          TESTS_RESULT: ${{ steps.tests.outcome }}
+        run: |
+          {
+            echo "## Backend CI"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Dependency installation (`npm ci`) | $DEPENDENCIES_RESULT |"
+            echo "| Dependency audit (`npm audit`) | $AUDIT_RESULT |"
+            echo "| Tests (`npm test`) | $TESTS_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$DEPENDENCIES_RESULT" != "success" || "$AUDIT_RESULT" != "success" || "$TESTS_RESULT" != "success" ]]; then
+            echo "::error::Backend CI failed. Review the failed backend step logs above."
+            exit 1
+          fi
+
+  # Verifica dependências, testes e build de produção do frontend Angular.
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: FinTrack/frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          # O cache usa o lockfile do frontend; atualize o caminho se mover o projeto.
+          cache-dependency-path: FinTrack/frontend/package-lock.json
+
+      # npm ci instala exatamente o que está no package-lock.json.
+      # Se falhar, confira se package.json e package-lock.json estão sincronizados.
+      - name: Frontend | install locked dependencies (npm ci)
+        id: dependencies
+        run: npm ci
+
+      # Lista vulnerabilidades no log. O job continua para também executar testes/build;
+      # o resumo final ainda reprova o job se a auditoria encontrar problemas.
+      - name: Frontend | audit dependencies (npm audit)
+        id: audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      # --watch=false faz os testes terminarem no CI em vez de iniciar modo interativo.
+      - name: Frontend | run tests (npm test)
+        id: tests
+        if: always() && steps.dependencies.outcome == 'success'
+        run: npm test -- --watch=false
+
+      # Também roda se os testes falharem, para mostrar todos os problemas no mesmo CI.
+      - name: Frontend | build production bundle (npm run build)
+        id: build
+        if: always() && steps.dependencies.outcome == 'success'
+        run: npm run build
+
+      # Sempre publica o resultado de cada etapa e reprova o job se alguma falhar.
+      - name: Frontend | summarize results
+        if: always()
+        env:
+          DEPENDENCIES_RESULT: ${{ steps.dependencies.outcome }}
+          AUDIT_RESULT: ${{ steps.audit.outcome }}
+          TESTS_RESULT: ${{ steps.tests.outcome }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+        run: |
+          {
+            echo "## Frontend CI"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Dependency installation (\`npm ci\`) | $DEPENDENCIES_RESULT |"
+            echo "| Dependency audit (\`npm audit\`) | $AUDIT_RESULT |"
+            echo "| Tests (\`npm test\`) | $TESTS_RESULT |"
+            echo "| Production build (\`npm run build\`) | $BUILD_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$DEPENDENCIES_RESULT" != "success" || "$AUDIT_RESULT" != "success" || "$TESTS_RESULT" != "success" || "$BUILD_RESULT" != "success" ]]; then
+            echo "::error::Frontend CI failed. Review the failed frontend step logs above."
+            exit 1
+          fi
