@@ -1,0 +1,32 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="brand">FinTrack</span>
+      <h1>Criar conta</h1>
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        <span>Nome completo</span>
+        <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Seu nome" />
+      </label>
+
+      <label>
+        <span>Email</span>
+        <input type="email" [(ngModel)]="email" name="email" placeholder="seu@email.com" />
+      </label>
+
+      <label>
+        <span>Senha</span>
+        <input type="password" [(ngModel)]="password" name="password" placeholder="Crie uma senha" />
+      </label>
+
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <p class="auth-footer">
+      Já tem conta?
+      <a routerLink="/login">Faça login</a>
+    </p>
+  </div>
+</section>
