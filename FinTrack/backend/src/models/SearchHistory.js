@@ -2,12 +2,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"Search",
 	{
 		id: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		id_user: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "users",
@@ -17,7 +17,7 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			onUpdate: "CASCADE"
 		},
 		search_term: {
-			type: DataTypes.STRING(225),
+			type: DataTypes.STRING(255),
 			allowNull: false
 		},
 		search_at: {

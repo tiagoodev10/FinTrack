@@ -2,12 +2,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 	"PriceHistory",
 	{
 		id: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			primaryKey: true,
 			autoIncrement: true
 		},
 		id_prodof: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.BIGINT.UNSIGNED,
 			allowNull: false,
 			references: {
 				model: "product_offers",
@@ -17,12 +17,12 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			onUpdate: "CASCADE"
 		},
 		price: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(12, 2),
 			allowNull: false
 		},
 		recorded_at: {
 			type: DataTypes.DATE,
-			allowNull: true,
+			allowNull: false,
 			defaultValue: DataTypes.NOW
 		}
 	},

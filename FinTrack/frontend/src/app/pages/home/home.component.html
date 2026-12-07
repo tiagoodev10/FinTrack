@@ -13,7 +13,6 @@
     <nav class="desktop-nav" aria-label="Navegação principal">
       <a href="#comparacao">Comparar preços</a>
       <a href="#como-funciona">Como funciona</a>
-      <a routerLink="/login">Entrar</a>
     </nav>
 
     <button
@@ -36,7 +35,71 @@
       <span class="header-action-compact">Economizar</span>
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
+    <div class="account-actions">
+      @if (authUser) {
+        <button type="button" class="theme-toggle" (click)="toggleFavoritesPanel()">
+          Favoritos ({{ favoriteProducts.length }})
+        </button>
+        <span>{{ authUser.name_user }}</span>
+        <button type="button" class="theme-toggle" (click)="logout()">Sair</button>
+      } @else {
+        <button type="button" class="theme-toggle" (click)="openAuth()">Entrar</button>
+      }
+    </div>
   </header>
+
+  @if (authOpen) {
+    <section class="account-panel" role="dialog" aria-modal="false" aria-labelledby="account-title">
+      <div class="panel-actions">
+        <h2 id="account-title">{{ authMode === 'login' ? 'Entrar na conta' : 'Criar conta' }}</h2>
+        <button type="button" aria-label="Fechar" (click)="authOpen = false">×</button>
+      </div>
+      <form (ngSubmit)="submitAuth()">
+        @if (authMode === 'register') {
+          <label>Nome
+            <input name="authName" type="text" [(ngModel)]="authName" autocomplete="name" maxlength="250" required>
+          </label>
+        }
+        <label>E-mail
+          <input name="authEmail" type="email" [(ngModel)]="authEmail" autocomplete="email" required>
+        </label>
+        <label>Senha
+          <input name="authPassword" type="password" [(ngModel)]="authPassword" [attr.autocomplete]="authMode === 'register' ? 'new-password' : 'current-password'" minlength="8" required>
+        </label>
+        @if (authError) {
+          <p class="panel-error" role="alert">{{ authError }}</p>
+        }
+        <button type="submit" [disabled]="authSubmitting">
+          {{ authSubmitting ? 'Aguarde...' : authMode === 'login' ? 'Entrar' : 'Cadastrar' }}
+        </button>
+      </form>
+      <p class="panel-actions">
+        <span>{{ authMode === 'login' ? 'Ainda não tem uma conta?' : 'Já tem uma conta?' }}</span>
+        <button type="button" (click)="openAuth(authMode === 'login' ? 'register' : 'login')">
+          {{ authMode === 'login' ? 'Cadastre-se' : 'Entrar' }}
+        </button>
+      </p>
+    </section>
+  }
+
+  @if (favoritesOpen) {
+    <section class="favorites-panel" aria-labelledby="favorites-title">
+      <div class="panel-actions">
+        <h2 id="favorites-title">Meus favoritos</h2>
+        <button type="button" aria-label="Fechar favoritos" (click)="favoritesOpen = false">×</button>
+      </div>
+      @if (favoriteProducts.length) {
+        @for (favorite of favoriteProducts; track favorite.id_prod) {
+          <div class="favorite-entry">
+            <span>{{ favorite.product.name_products }}</span>
+            <button type="button" (click)="removeFavorite(favorite)" [attr.aria-label]="'Remover ' + favorite.product.name_products + ' dos favoritos'">Remover</button>
+          </div>
+        }
+      } @else {
+        <p>Você ainda não salvou nenhum produto.</p>
+      }
+    </section>
+  }
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
@@ -156,7 +219,12 @@
           <strong>{{ formatPrice(lowestPrice) }}</strong>
           <small>Você economiza até {{ savingsPercent }}%</small>
         </div>
-        <button type="button" class="offer-button best-offer-button" (click)="showOfferNotice()">Ver oferta <span aria-hidden="true">↗</span></button>
+        <div>
+          <button type="button" class="offer-button favorite-toggle" [attr.aria-pressed]="!!currentFavorite" (click)="toggleFavorite()">
+            {{ currentFavorite ? '♥ Favoritado' : '♡ Favoritar' }}
+          </button>
+          <button type="button" class="offer-button best-offer-button" (click)="showOfferNotice()">Ver oferta <span aria-hidden="true">↗</span></button>
+        </div>
       </article>
 
       <div class="offers-heading">
@@ -212,7 +280,6 @@
       <span class="brand-copy"><strong>FinTrack</strong><small>COMPRE MELHOR</small></span>
     </a>
     <p>Compare com calma. Compre com inteligência.</p>
-    <a class="footer-caption" routerLink="/login">Entrar na sua conta</a>
   </footer>
 
   <div class="toast" [class.is-visible]="toastMessage" role="status" aria-live="polite">{{ toastMessage }}</div>

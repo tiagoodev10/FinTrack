@@ -1,4 +1,5 @@
 const { searchGoogleProducts } = require("../services/googleService");
+const logger = require("../utils/logger");
 
 const search = async (req, res) => {
 	const query = req.query.q ?? req.query.query;
@@ -19,8 +20,16 @@ const search = async (req, res) => {
 
 	try {
 		const result = await searchGoogleProducts(query, { start });
+		logger.info("Pesquisa realizada", {
+			query,
+			start,
+			productCount: result.products.length,
+			webResultCount: result.webResults.length,
+			warningCount: result.warnings.length
+		});
 		return res.status(200).json(result);
 	} catch (error) {
+		logger.error("Falha ao consultar os provedores de pesquisa", error);
 		return res.status(502).json({ message: "Falha ao consultar os provedores de pesquisa." });
 	}
 };
