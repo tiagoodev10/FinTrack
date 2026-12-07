@@ -107,7 +107,7 @@ A arquitetura busca facilitar futuras implementações, integrações com servi�
 
 Desenvolvedor em formação, interessado em desenvolvimento Back-end, arquitetura de software e construção de soluções tecnológicas.
 
-- GitHub: [@tiagoR-gif](https://github.com/tiagoR-gif)
+- GitHub: [@tiagoodev10](https://github.com/tiagoodev10)
 
 ---
 
