@@ -98,6 +98,9 @@ jobs:
           # O cache usa o lockfile do frontend; atualize o caminho se mover o projeto.
           cache-dependency-path: FinTrack/frontend/package-lock.json
 
+      - name: Use frontend npm version
+        run: npm install --global npm@11.12.1
+
       # npm ci instala exatamente o que está no package-lock.json.
       # Se falhar, confira se package.json e package-lock.json estão sincronizados.
       - name: Frontend | install locked dependencies (npm ci)
