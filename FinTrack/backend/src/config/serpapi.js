@@ -47,4 +47,47 @@ const searchSerpApi = async (
 	return data;
 };
 
-module.exports = { searchSerpApi };
+// Adapta os resultados orgânicos da SerpAPI ao formato consumido pelo cliente Google.
+const searchSerpApiWeb = async (
+	query,
+	{ num = 10, start = 0, country = "br", language = "pt", signal } = {}
+) => {
+	if (!Number.isInteger(num) || num < 1 || num > 10) {
+		throw new RangeError("O número de resultados deve ser um inteiro entre 1 e 10.");
+	}
+
+	const data = await searchSerpApi(query, {
+		engine: "google",
+		start,
+		country,
+		language,
+		signal
+	});
+	const organicResults = Array.isArray(data.organic_results)
+		? data.organic_results.slice(0, num)
+		: [];
+
+	return {
+		items: organicResults.map((item) => {
+			const link = item.link ?? null;
+			let displayLink = null;
+
+			if (link) {
+				try {
+					displayLink = new URL(link).hostname;
+				} catch {
+					displayLink = null;
+				}
+			}
+
+			return {
+				title: item.title ?? "",
+				snippet: item.snippet ?? "",
+				link,
+				displayLink
+			};
+		})
+	};
+};
+
+module.exports = { searchSerpApi, searchSerpApiWeb };

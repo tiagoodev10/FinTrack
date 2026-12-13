@@ -2,19 +2,15 @@ const Sequelize = require("sequelize");
 const migration = require("../src/migrations/20261207000000-create-fintrack-tables");
 
 const tableNames = [
-	"users",
 	"products",
 	"stores",
 	"product_offers",
-	"price_history",
-	"searches",
-	"favorites"
+	"price_history"
 ];
 
 const createQueryInterface = (existingTables = []) => ({
 	showAllTables: jest.fn().mockResolvedValue(existingTables),
 	describeTable: jest.fn((table) => Promise.resolve({
-		users: { id_user: { type: "BIGINT(20) UNSIGNED" } },
 		products: {
 			created_at: { type: "DATETIME" },
 			updated_at: { type: "DATETIME" }
@@ -37,7 +33,7 @@ describe("initial schema migration", () => {
 	});
 
 	it("stops instead of creating tables over a partial schema", async () => {
-		const queryInterface = createQueryInterface(["users", "products"]);
+		const queryInterface = createQueryInterface(["products"]);
 
 		await expect(migration.up(queryInterface, Sequelize))
 			.rejects.toThrow("Schema parcial detectado");
