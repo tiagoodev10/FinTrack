@@ -1,28 +1,23 @@
 "use strict";
 
 const tableNames = [
-	"users",
 	"products",
 	"stores",
 	"product_offers",
-	"price_history",
-	"searches",
-	"favorites"
+	"price_history"
 ];
 
 const getTableName = (table) => typeof table === "string" ? table : table.tableName;
 
 const validateExistingSchema = async (queryInterface) => {
-	const users = await queryInterface.describeTable("users");
 	const products = await queryInterface.describeTable("products");
 	const offers = await queryInterface.describeTable("product_offers");
 
-	const hasUnsignedUserId = /BIGINT(?:\(\d+\))? UNSIGNED/.test(users.id_user?.type?.toUpperCase() ?? "");
 	const hasProductTimestamps = products.created_at && products.updated_at;
 	const hasNoProductPrice = !products.price;
 	const hasExpectedOfferUrl = offers.url?.type?.toUpperCase().includes("2048");
 
-	if (!hasUnsignedUserId || !hasProductTimestamps || !hasNoProductPrice || !hasExpectedOfferUrl) {
+	if (!hasProductTimestamps || !hasNoProductPrice || !hasExpectedOfferUrl) {
 		throw new Error(
 			"O schema existente não corresponde ao script FINTRACK enviado. " +
 			"Revise as tabelas antes de registrar esta migration.",
@@ -68,20 +63,6 @@ module.exports = {
 			...timestamp,
 			onUpdate: "CURRENT_TIMESTAMP"
 		};
-
-		await queryInterface.createTable("users", {
-			id_user: { type: id, primaryKey: true, autoIncrement: true, allowNull: false },
-			name_user: { type: Sequelize.STRING(120), allowNull: false },
-			email: { type: Sequelize.STRING(255), allowNull: false },
-			password_hash: { type: Sequelize.STRING(255), allowNull: false },
-			created_at: timestamp,
-			updated_at: updatedTimestamp
-		});
-		await queryInterface.addConstraint("users", {
-			fields: ["email"],
-			type: "unique",
-			name: "uq_users_email"
-		});
 
 		await queryInterface.createTable("products", {
 			id_prod: { type: id, primaryKey: true, autoIncrement: true, allowNull: false },
@@ -156,31 +137,6 @@ module.exports = {
 			"ADD CONSTRAINT `chk_history_price` CHECK (`price` >= 0)",
 		);
 
-		await queryInterface.createTable("searches", {
-			id: { type: id, primaryKey: true, autoIncrement: true, allowNull: false },
-			id_user: { type: id, allowNull: false },
-			search_term: { type: Sequelize.STRING(255), allowNull: false },
-			search_at: timestamp
-		});
-		await addForeignKey(queryInterface, "searches", "id_user", "users", "id_user", "fk_searches_user");
-		await queryInterface.addIndex("searches", ["id_user"], { name: "idx_searches_user" });
-		await queryInterface.addIndex("searches", ["search_at"], { name: "idx_searches_date" });
-		await queryInterface.addIndex("searches", ["id_user", "search_at"], { name: "idx_searches_user_date" });
-
-		await queryInterface.createTable("favorites", {
-			id: { type: id, primaryKey: true, autoIncrement: true, allowNull: false },
-			id_user: { type: id, allowNull: false },
-			id_prod: { type: id, allowNull: false },
-			created_at: timestamp
-		});
-		await addForeignKey(queryInterface, "favorites", "id_user", "users", "id_user", "fk_favorites_user");
-		await addForeignKey(queryInterface, "favorites", "id_prod", "products", "id_prod", "fk_favorites_product");
-		await queryInterface.addConstraint("favorites", {
-			fields: ["id_user", "id_prod"],
-			type: "unique",
-			name: "uq_user_product"
-		});
-		await queryInterface.addIndex("favorites", ["id_prod"], { name: "idx_favorites_product" });
 	},
 
 	async down() {

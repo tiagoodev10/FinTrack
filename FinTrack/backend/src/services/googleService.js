@@ -56,10 +56,10 @@ const searchGoogleProducts = async (
 		warnings.push({ source: "google_shopping", message: shoppingResult.reason.message });
 	}
 	if (webResult.status === "rejected") {
-		warnings.push({ source: "google_custom_search", message: webResult.reason.message });
+		warnings.push({ source: "web_search", message: webResult.reason.message });
 	}
 	if (warnings.length === 2) {
-		const error = new Error("Não foi possível pesquisar em nenhuma fonte do Google.");
+		const error = new Error("Não foi possível pesquisar em nenhuma fonte disponível.");
 		error.causes = warnings;
 		throw error;
 	}

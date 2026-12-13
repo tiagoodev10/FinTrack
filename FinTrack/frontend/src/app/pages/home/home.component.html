@@ -35,71 +35,7 @@
       <span class="header-action-compact">Economizar</span>
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
-    <div class="account-actions">
-      @if (authUser) {
-        <button type="button" class="theme-toggle" (click)="toggleFavoritesPanel()">
-          Favoritos ({{ favoriteProducts.length }})
-        </button>
-        <span>{{ authUser.name_user }}</span>
-        <button type="button" class="theme-toggle" (click)="logout()">Sair</button>
-      } @else {
-        <button type="button" class="theme-toggle" (click)="openAuth()">Entrar</button>
-      }
-    </div>
   </header>
-
-  @if (authOpen) {
-    <section class="account-panel" role="dialog" aria-modal="false" aria-labelledby="account-title">
-      <div class="panel-actions">
-        <h2 id="account-title">{{ authMode === 'login' ? 'Entrar na conta' : 'Criar conta' }}</h2>
-        <button type="button" aria-label="Fechar" (click)="authOpen = false">×</button>
-      </div>
-      <form (ngSubmit)="submitAuth()">
-        @if (authMode === 'register') {
-          <label>Nome
-            <input name="authName" type="text" [(ngModel)]="authName" autocomplete="name" maxlength="250" required>
-          </label>
-        }
-        <label>E-mail
-          <input name="authEmail" type="email" [(ngModel)]="authEmail" autocomplete="email" required>
-        </label>
-        <label>Senha
-          <input name="authPassword" type="password" [(ngModel)]="authPassword" [attr.autocomplete]="authMode === 'register' ? 'new-password' : 'current-password'" minlength="8" required>
-        </label>
-        @if (authError) {
-          <p class="panel-error" role="alert">{{ authError }}</p>
-        }
-        <button type="submit" [disabled]="authSubmitting">
-          {{ authSubmitting ? 'Aguarde...' : authMode === 'login' ? 'Entrar' : 'Cadastrar' }}
-        </button>
-      </form>
-      <p class="panel-actions">
-        <span>{{ authMode === 'login' ? 'Ainda não tem uma conta?' : 'Já tem uma conta?' }}</span>
-        <button type="button" (click)="openAuth(authMode === 'login' ? 'register' : 'login')">
-          {{ authMode === 'login' ? 'Cadastre-se' : 'Entrar' }}
-        </button>
-      </p>
-    </section>
-  }
-
-  @if (favoritesOpen) {
-    <section class="favorites-panel" aria-labelledby="favorites-title">
-      <div class="panel-actions">
-        <h2 id="favorites-title">Meus favoritos</h2>
-        <button type="button" aria-label="Fechar favoritos" (click)="favoritesOpen = false">×</button>
-      </div>
-      @if (favoriteProducts.length) {
-        @for (favorite of favoriteProducts; track favorite.id_prod) {
-          <div class="favorite-entry">
-            <span>{{ favorite.product.name_products }}</span>
-            <button type="button" (click)="removeFavorite(favorite)" [attr.aria-label]="'Remover ' + favorite.product.name_products + ' dos favoritos'">Remover</button>
-          </div>
-        }
-      } @else {
-        <p>Você ainda não salvou nenhum produto.</p>
-      }
-    </section>
-  }
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
@@ -115,7 +51,7 @@
             <label class="sr-only" for="product-search">Qual produto você está procurando?</label>
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <input id="product-search" name="product" type="search" [(ngModel)]="query" placeholder="Ex.: café, arroz, leite..." autocomplete="off" required>
-            <button type="submit">Buscar preços <span aria-hidden="true">→</span></button>
+            <button type="submit" [disabled]="searchLoading">{{ searchLoading ? 'Buscando...' : 'Buscar preços' }} <span aria-hidden="true">→</span></button>
           </form>
           @if (searchError) {
             <p class="search-error" role="alert">Digite o nome de um produto para pesquisar.</p>
@@ -130,41 +66,50 @@
           </div>
         </div>
 
-        <aside class="hero-preview" [attr.aria-label]="'Prévia ilustrativa de oferta para ' + productName">
+        <aside class="hero-preview" [attr.aria-label]="bestOffer ? 'Menor preço encontrado para ' + productName : 'Pesquisa de preços reais'">
+          @if (bestOffer; as best) {
           <div class="preview-top">
-            <span class="preview-status"><i></i> PRÉVIA DE OFERTA</span>
+            <span class="preview-status"><i></i> RESULTADO DA PESQUISA</span>
             <span class="preview-mark" aria-hidden="true">↗</span>
           </div>
           <div class="preview-product">
-            <span class="preview-product-icon" aria-hidden="true">{{ productIcon }}</span>
-            <span><strong>{{ productName }}</strong><small>Encontrado em {{ offers.length }} lojas</small></span>
+            <span class="preview-product-icon" aria-hidden="true">🛍️</span>
+            <span><strong>{{ best.title }}</strong><small>{{ best.store || 'Loja não informada' }}</small></span>
           </div>
           <div class="preview-price">
-            <div><strong>{{ formatPrice(lowestPrice) }}</strong><span>menor preço</span></div>
-            <span class="preview-discount">-{{ savingsPercent }}%</span>
+            <div><strong>{{ displayPrice(best) }}</strong><span>menor preço encontrado</span></div>
           </div>
-          <div class="preview-chart" role="group" [attr.aria-label]="'Comparativo ilustrativo de preços para ' + productName">
-            @for (offer of offers; track offer.store.name) {
+          <div class="preview-chart" role="group" [attr.aria-label]="'Preços encontrados para ' + productName">
+            @for (offer of pricedOffers.slice(0, 4); track $index) {
               <button
                 class="preview-bar"
                 type="button"
-                [class.is-lowest]="offer.price === lowestPrice"
-                [class.is-highest]="offer.price === highestPrice"
+                [class.is-lowest]="offer.priceValue === lowestPrice"
+                [class.is-highest]="offer.priceValue === highestPrice"
                 [style.--bar-height]="barHeight(offer) + '%'"
                 [attr.aria-label]="offerDescription(offer)"
                 [title]="offerDescription(offer)"
               >
                 <span class="preview-tooltip">{{ offerDescription(offer) }}</span>
                 <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
-                <span class="preview-bar-label">{{ offer.store.shortName }}</span>
+                <span class="preview-bar-label">{{ offer.store || 'Loja' }}</span>
               </button>
             }
           </div>
           <div class="preview-foot">
-            <span class="preview-store-mark" [style.--logo-bg]="bestOffer.store.logoBg" [style.--logo-ink]="bestOffer.store.logoInk">{{ bestOffer.store.logo }}</span>
-            <span><strong>{{ bestOffer.store.name }}</strong><small>Menor preço entre as lojas</small></span>
+            <span class="preview-store-mark">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
+            <span><strong>{{ best.store || 'Loja não informada' }}</strong><small>Menor preço encontrado</small></span>
             <span class="preview-check" aria-hidden="true">✓</span>
           </div>
+          } @else {
+            <div class="preview-top">
+              <span class="preview-status"><i></i> PREÇOS ATUALIZADOS</span>
+            </div>
+            <div class="preview-product">
+              <span class="preview-product-icon" aria-hidden="true">🔎</span>
+              <span><strong>Compare ofertas reais</strong><small>Pesquise para ver preços e imagens encontrados agora.</small></span>
+            </div>
+          }
         </aside>
       </div>
       <div class="hero-bottom-line" aria-hidden="true"></div>
@@ -195,70 +140,90 @@
       <div class="section-heading">
         <div>
           <div class="section-kicker"><span></span> COMPARAÇÃO DE PREÇOS</div>
-          <h2 id="results-title">Ofertas para <span>{{ productName }}</span></h2>
-          <p class="results-subtitle">Preços demonstrativos para você conhecer a experiência.</p>
+          <h2 id="results-title">Ofertas para <span>{{ productName || 'seu produto' }}</span></h2>
+          <p class="results-subtitle">Preços e imagens retornados pela pesquisa atual.</p>
         </div>
-        <div class="result-count"><span class="live-dot"></span><span>{{ offers.length }} lojas comparadas</span></div>
+        <div class="result-count"><span class="live-dot"></span><span>{{ searchProducts.length }} resultados</span></div>
       </div>
 
-      <article class="best-offer" aria-label="Melhor oferta">
-        <div class="best-ribbon"><span aria-hidden="true">✦</span> MELHOR PREÇO</div>
-        <div class="best-product">
-          <div class="product-visual best-visual" aria-hidden="true">{{ productIcon }}</div>
-          <div class="best-product-copy">
-            <span class="best-label">A MELHOR OFERTA ESTÁ AQUI</span>
-            <h3>{{ productName }}</h3>
-            <p class="best-store-line">
-              <span class="store-logo" [style.--logo-bg]="bestOffer.store.logoBg" [style.--logo-ink]="bestOffer.store.logoInk" aria-hidden="true">{{ bestOffer.store.logo }}</span>
-              <span>{{ bestOffer.store.name }}</span>
-            </p>
-          </div>
-        </div>
-        <div class="best-price">
-          <span>Menor preço</span>
-          <strong>{{ formatPrice(lowestPrice) }}</strong>
-          <small>Você economiza até {{ savingsPercent }}%</small>
-        </div>
-        <div>
-          <button type="button" class="offer-button favorite-toggle" [attr.aria-pressed]="!!currentFavorite" (click)="toggleFavorite()">
-            {{ currentFavorite ? '♥ Favoritado' : '♡ Favoritar' }}
-          </button>
-          <button type="button" class="offer-button best-offer-button" (click)="showOfferNotice()">Ver oferta <span aria-hidden="true">↗</span></button>
-        </div>
-      </article>
-
-      <div class="offers-heading">
-        <div>
-          <h3>Todas as ofertas</h3>
-          <p>Ordenadas do menor para o maior preço</p>
-        </div>
-        <span class="sort-label"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M6 10h8m-6 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Menor preço</span>
-      </div>
-      <div class="offer-grid" aria-live="polite">
-        @for (offer of offers; track offer.store.name) {
-          <article class="offer-card" [class.is-best]="offer.price === lowestPrice" [style.--store-color]="offer.store.color">
-            <div class="product-visual" aria-hidden="true">{{ productIcon }}</div>
-            <div class="offer-details">
-              <div class="store-identity">
-                <span class="store-logo" [style.--logo-bg]="offer.store.logoBg" [style.--logo-ink]="offer.store.logoInk" aria-hidden="true">{{ offer.store.logo }}</span>
-                <strong class="offer-store">{{ offer.store.name }}</strong>
+      @if (searchLoading) {
+        <p class="live-results-message" role="status">Buscando ofertas e imagens...</p>
+      } @else if (searchApiError) {
+        <p class="live-results-message search-error" role="alert">{{ searchApiError }}</p>
+      } @else if (searchProducts.length) {
+        @if (searchApiWarning) {
+          <p class="live-results-message" role="status">{{ searchApiWarning }}</p>
+        }
+        @if (bestOffer; as best) {
+          <article class="best-offer" aria-label="Menor preço encontrado">
+            <div class="best-ribbon"><span aria-hidden="true">✦</span> MENOR PREÇO</div>
+            <div class="best-product">
+              <div class="product-visual best-visual">
+                <img [src]="best.imageUrl || ''" [alt]="best.title" [hidden]="!best.imageUrl" (error)="showImageFallback($event)">
+                <span class="live-result-placeholder" [hidden]="!!best.imageUrl" aria-hidden="true">🛍️</span>
               </div>
-              <span class="offer-product-name">{{ productName }}</span>
-              <div class="offer-meta">
-                <span>★ {{ offer.store.rating }}</span>
-                <span>{{ offer.store.delivery }}</span>
-                <span class="offer-stock">{{ offer.store.stock }}</span>
+              <div class="best-product-copy">
+                <span class="best-label">MENOR PREÇO ENCONTRADO</span>
+                <h3>{{ best.title }}</h3>
+                <p class="best-store-line">
+                  <span class="store-logo" aria-hidden="true">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
+                  <span>{{ best.store || 'Loja não informada' }}</span>
+                </p>
               </div>
             </div>
-            <div class="offer-price">
-              <strong>{{ formatPrice(offer.price) }}</strong>
-              <del>{{ formatPrice(offer.price * 1.08) }}</del>
+            <div class="best-price">
+              <span>Preço encontrado</span>
+              <strong>{{ displayPrice(best) }}</strong>
+              <small>Consulte a loja para confirmar disponibilidade</small>
             </div>
-            <button type="button" class="offer-button" (click)="showOfferNotice()">Ver oferta <span aria-hidden="true">↗</span></button>
+            @if (best.url) {
+              <div>
+                <a class="offer-button best-offer-button" [href]="best.url" target="_blank" rel="noopener noreferrer">Ver oferta <span aria-hidden="true">↗</span></a>
+              </div>
+            }
           </article>
         }
-      </div>
-      <p class="demo-note"><span aria-hidden="true">ⓘ</span> Os preços e as ofertas desta demonstração são ilustrativos.</p>
+
+        <div class="offers-heading">
+          <div>
+            <h3>Resultados da pesquisa</h3>
+            <p>Ordenados pelo menor preço quando informado pela loja.</p>
+          </div>
+          <span class="sort-label"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M6 10h8m-6 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Menor preço</span>
+        </div>
+        <div class="offer-grid" aria-live="polite">
+          @for (offer of offers; track $index) {
+            <article class="offer-card" [class.is-best]="offer === bestOffer">
+              <div class="product-visual">
+                <img [src]="offer.imageUrl || ''" [alt]="offer.title" [hidden]="!offer.imageUrl" loading="lazy" (error)="showImageFallback($event)">
+                <span class="live-result-placeholder" [hidden]="!!offer.imageUrl" aria-hidden="true">🛍️</span>
+              </div>
+              <div class="offer-details">
+                <div class="store-identity">
+                  <span class="store-logo" aria-hidden="true">{{ (offer.store || 'L').slice(0, 1).toUpperCase() }}</span>
+                  <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>
+                </div>
+                <span class="offer-product-name">{{ offer.title }}</span>
+                @if (offer.rating !== null || offer.reviews !== null) {
+                  <div class="offer-meta">
+                    @if (offer.rating !== null) { <span>★ {{ offer.rating }}</span> }
+                    @if (offer.reviews !== null) { <span>{{ offer.reviews }} avaliações</span> }
+                  </div>
+                }
+                @if (offer.delivery) {
+                  <div class="offer-meta"><span>{{ offer.delivery }}</span></div>
+                }
+              </div>
+              <div class="offer-price"><strong>{{ displayPrice(offer) }}</strong></div>
+              @if (offer.url) {
+                <a class="offer-button" [href]="offer.url" target="_blank" rel="noopener noreferrer">Ver produto <span aria-hidden="true">↗</span></a>
+              }
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="live-results-message">{{ hasSearched ? 'Nenhum produto encontrado para esta pesquisa.' : 'Faça uma pesquisa para ver preços e ofertas atuais.' }}</p>
+      }
     </section>
 
     <section class="how-it-works" id="como-funciona">
@@ -282,5 +247,4 @@
     <p>Compare com calma. Compre com inteligência.</p>
   </footer>
 
-  <div class="toast" [class.is-visible]="toastMessage" role="status" aria-live="polite">{{ toastMessage }}</div>
 </div>

@@ -1,12 +1,14 @@
 const { models } = require("../config/database");
 const logger = require("../utils/logger");
 
+// Lista os produtos cadastrados no catálogo.
 const findAll = async (req, res) => {
 	const products = await models.Product.findAll();
 	logger.info("Produtos listados", { count: products.length });
 	return res.status(200).json(products);
 };
 
+// Busca um produto pelo identificador e responde 404 quando não existe.
 const findOne = async (req, res) => {
 	const product = await models.Product.findByPk(req.params.id);
 	if (!product) {
@@ -17,6 +19,7 @@ const findOne = async (req, res) => {
 	return res.status(200).json(product);
 };
 
+// Cadastra um produto após validar o nome obrigatório.
 const create = async (req, res) => {
 	const body = req.body ?? {};
 	const name = typeof body.name_products === "string" ? body.name_products.trim() : "";
@@ -34,6 +37,7 @@ const create = async (req, res) => {
 	return res.status(201).json(product);
 };
 
+// Atualiza apenas os campos enviados, preservando os demais dados do produto.
 const update = async (req, res) => {
 	const product = await models.Product.findByPk(req.params.id);
 	if (!product) {
@@ -62,6 +66,7 @@ const update = async (req, res) => {
 	return res.status(200).json(product);
 };
 
+// Exclui o produto indicado, retornando 404 se ele não estiver cadastrado.
 const remove = async (req, res) => {
 	const product = await models.Product.findByPk(req.params.id);
 	if (!product) {

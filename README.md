@@ -64,6 +64,17 @@ O projeto segue uma organização que separa as responsabilidades entre interfac
 
 ---
 
+## Execução local
+
+1. Configure `FinTrack/backend/.env` com os dados do MySQL e `SERP_API_KEY` (use `.env.example` como referência).
+2. Inicie a API com `npm --prefix FinTrack/backend run dev`.
+3. Inicie o front com `npm --prefix FinTrack/frontend start -- --host localhost --port 4200`.
+4. Acesse `http://localhost:4200`. O proxy do Angular encaminha `/api` para a API na porta 3000.
+
+Se o Google Custom Search falhar ou não tiver credenciais, a busca web usa o mecanismo `google` da SerpAPI como fallback.
+
+---
+
 ## 🗄️ Modelagem de dados
 
 A estrutura do banco de dados foi planejada para manter produtos independentes de lojas e ofertas, permitindo que um mesmo produto possua diferentes preços em diferentes estabelecimentos.

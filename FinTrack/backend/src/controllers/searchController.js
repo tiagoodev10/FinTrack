@@ -1,6 +1,7 @@
 const { searchGoogleProducts } = require("../services/googleService");
 const logger = require("../utils/logger");
 
+// Valida a consulta e a paginação antes de encaminhar a busca aos provedores.
 const search = async (req, res) => {
 	const query = req.query.q ?? req.query.query;
 	const rawStart = req.query.start ?? "0";

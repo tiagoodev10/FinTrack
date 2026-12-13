@@ -849,6 +849,24 @@ input:focus-visible {
   font-size: 31px;
 }
 
+.product-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5px;
+}
+
+.product-visual .live-result-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font-size: 24px;
+}
+
+.product-visual [hidden] {
+  display: none !important;
+}
+
 .best-visual {
   width: 72px;
   height: 72px;
@@ -982,6 +1000,70 @@ input:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.live-results {
+  margin-top: 40px;
+}
+
+.live-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.live-result-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.live-result-image {
+  width: 100%;
+  height: 180px;
+  display: block;
+  object-fit: contain;
+  padding: 12px;
+  background: #fff;
+}
+
+.live-result-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--green-soft);
+  font-size: 42px;
+}
+
+.live-result-details {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+
+.live-result-details h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.live-result-details strong {
+  color: var(--green-dark);
+  font-size: 17px;
+}
+
+.live-result-store,
+.live-results-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.live-result-details .offer-button {
+  justify-self: start;
+  margin-top: 4px;
 }
 
 .offer-card {
@@ -1925,6 +2007,28 @@ html[data-theme="light"] .offer-card.is-best {
   border-color: #bcdfc6;
   border-left-color: #168953;
   background: linear-gradient(105deg, #fff, #f8fcf8);
+}
+
+html[data-theme="light"] .live-result-card {
+  border-color: #e4eae5;
+  background: #fff;
+}
+
+html[data-theme="light"] .live-result-details h4 {
+  color: #27342b;
+}
+
+html[data-theme="light"] .live-result-store,
+html[data-theme="light"] .live-results-message {
+  color: #7a867d;
+}
+
+html[data-theme="light"] .live-result-details strong {
+  color: #126a43;
+}
+
+html[data-theme="light"] .live-result-placeholder {
+  background: #f0f7f1;
 }
 
 html[data-theme="light"] .offer-card .product-visual {
