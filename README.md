@@ -1,4 +1,4 @@
-# FinTrack
+# <img src="https://raw.githubusercontent.com/tiagoodev10/FinTrack/main/frontend/src/assets/images/FinTrack(1).jpg" alt="FinTrack Logo" width="200">
 
 
 # 🟢 FINTRACK
