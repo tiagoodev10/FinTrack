@@ -75,33 +75,52 @@ input:focus-visible {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--green-soft);
-  color: var(--green-dark);
-}
-
-.brand-mark svg {
-  width: 24px;
-  height: 24px;
 }
 
 .brand-copy {
   display: grid;
-  gap: 1px;
+  justify-items: start;
+  gap: 0;
 }
 
 .brand-copy strong {
-  font-size: 16px;
-  line-height: 1.15;
-  letter-spacing: -.5px;
+  display: inline-block;
+  padding-right: .18em;
+  background: #fff;
+  background-clip: text;
+  color: transparent;
+  font-family: "Caveat", cursive;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: .8;
+  letter-spacing: -1.5px;
+  clip-path: inset(0 100% 0 0);
+  animation: logo-write-dark 1.8s cubic-bezier(.22, .61, .36, 1) .2s forwards;
+}
+
+@keyframes logo-write-dark {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes logo-write-light {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+html[data-theme="light"] .brand-copy strong {
+  background: linear-gradient(105deg, #174c29 5%, #28763b 58%, #6f9c35 100%);
+  background-clip: text;
+  animation-name: logo-write-light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-copy strong {
+    clip-path: none;
+    animation: none;
+  }
 }
 
 .brand-copy small {
@@ -109,6 +128,7 @@ input:focus-visible {
   font-size: 8px;
   font-weight: 750;
   letter-spacing: 1.25px;
+  margin-top: 5px;
 }
 
 .desktop-nav {
@@ -1285,19 +1305,8 @@ input:focus-visible {
   background: #fff;
 }
 
-.footer-brand .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-}
-
-.footer-brand .brand-mark svg {
-  width: 21px;
-  height: 21px;
-}
-
 .footer-brand .brand-copy strong {
-  font-size: 13px;
+  font-size: 30px;
 }
 
 .footer-brand .brand-copy small {
@@ -1348,11 +1357,6 @@ body {
 
 .site-header {
   color: #edf4ee;
-}
-
-.brand-mark {
-  background: #1d3024;
-  color: #8be5a0;
 }
 
 .brand-copy small {
@@ -1659,11 +1663,6 @@ html[data-theme="light"] body {
 
 html[data-theme="light"] .site-header {
   color: #1b2b20;
-}
-
-html[data-theme="light"] .brand-mark {
-  background: #e8f4ec;
-  color: #167347;
 }
 
 html[data-theme="light"] .brand-copy small {
