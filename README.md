@@ -1,4 +1,4 @@
-# FinTrack
+# <img src="FinTrack/frontend/src/assets/Fintrack(1).jpg" alt="FinTrack Logo" width="200">
 
 
 # 🟢 FINTRACK
