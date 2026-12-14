@@ -157,6 +157,9 @@
                 <span class="live-result-placeholder" [hidden]="!!best.imageUrl" aria-hidden="true">🛍️</span>
               </div>
               <div class="best-product-copy">
+                @if (best.isInternational) {
+                  <span class="international-badge" title="Preço convertido de USD para BRL; frete e impostos podem variar.">🌐 Produto internacional</span>
+                }
                 <span class="best-label">MENOR PREÇO ENCONTRADO</span>
                 <h3>{{ best.title }}</h3>
                 <p class="best-store-line">
@@ -193,6 +196,9 @@
                 <span class="live-result-placeholder" [hidden]="!!offer.imageUrl" aria-hidden="true">🛍️</span>
               </div>
               <div class="offer-details">
+                @if (offer.isInternational) {
+                  <span class="international-badge" title="Preço convertido de USD para BRL; frete e impostos podem variar.">🌐 Produto internacional</span>
+                }
                 <div class="store-identity">
                   <span class="store-logo" aria-hidden="true">{{ (offer.store || 'L').slice(0, 1).toUpperCase() }}</span>
                   <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>

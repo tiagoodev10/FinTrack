@@ -36,7 +36,6 @@ const create = async (req, res) => {
 	logger.info("Produto criado", { productId: product.id_prod });
 	return res.status(201).json(product);
 };
-
 // Atualiza apenas os campos enviados, preservando os demais dados do produto.
 const update = async (req, res) => {
 	const product = await models.Product.findByPk(req.params.id);
