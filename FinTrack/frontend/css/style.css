@@ -1122,6 +1122,22 @@ html[data-theme="light"] .brand-copy strong {
   font-size: 28px;
 }
 
+.international-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border: 1px solid #66552b;
+  border-radius: 999px;
+  background: #332d1e;
+  color: #ffda8a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .offer-details {
   min-width: 0;
 }
@@ -2032,6 +2048,12 @@ html[data-theme="light"] .live-result-placeholder {
 
 html[data-theme="light"] .offer-card .product-visual {
   background: #f2f6f2;
+}
+
+html[data-theme="light"] .international-badge {
+  border-color: #efdda9;
+  background: #fff7e2;
+  color: #78580d;
 }
 
 html[data-theme="light"] .offer-store {

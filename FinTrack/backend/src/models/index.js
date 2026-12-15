@@ -4,12 +4,16 @@ const defineProduct = require("./Products");
 const defineStore = require("./Stores");
 const defineProductOffer = require("./ProductOffers");
 const definePriceHistory = require("./PriceHistory");
+const defineUser = require("./Users");
+const defineRefreshToken = require("./RefreshToken");
 
 const initModels = (sequelize) => {
     const Product = defineProduct(sequelize, DataTypes);
     const Store = defineStore(sequelize, DataTypes);
     const ProductOffer = defineProductOffer(sequelize, DataTypes);
     const PriceHistory = definePriceHistory(sequelize, DataTypes);
+    const User = defineUser(sequelize, DataTypes);
+    const RefreshToken = defineRefreshToken(sequelize, DataTypes);
 
     Product.hasMany(ProductOffer, {
         foreignKey: "id_prod",
@@ -56,7 +60,22 @@ const initModels = (sequelize) => {
         as: "offer"
     });
 
-    return { Product, Store, ProductOffer, PriceHistory };
+    User.hasMany(RefreshToken, {
+        foreignKey: "id_user",
+        sourceKey: "id_user",
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+        as: "refreshTokens"
+    });
+    RefreshToken.belongsTo(User, {
+        foreignKey: "id_user",
+        targetKey: "id_user",
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+        as: "user"
+    });
+
+    return { Product, Store, ProductOffer, PriceHistory, User, RefreshToken };
 };
 
 module.exports = initModels;

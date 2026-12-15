@@ -8,6 +8,8 @@ export interface SearchProduct {
   title: string;
   price: string | null;
   priceValue: number | null;
+  currency: 'BRL';
+  isInternational: boolean;
   store: string | null;
   url: string | null;
   imageUrl: string | null;
