@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, SearchProduct } from '../../services/api.service';
+import { AuthService, AuthUser } from '../../services/auth.service';
 
 type Theme = 'dark' | 'light';
 
@@ -26,14 +27,25 @@ export class HomeComponent {
   hasSearched = false;
   private searchRequestId = 0;
 
+  get currentUser(): AuthUser | null {
+    return this.auth.user;
+  }
+
   constructor(
     private readonly api: ApiService,
+    private readonly auth: AuthService,
     private readonly changeDetector: ChangeDetectorRef,
   ) {
     const savedTheme = typeof localStorage === 'undefined'
       ? null
       : localStorage.getItem('fintrack-theme');
     this.setTheme(savedTheme === 'light' ? 'light' : 'dark');
+  }
+
+  logout(): void {
+    this.auth.logout().subscribe({
+      complete: () => this.changeDetector.markForCheck(),
+    });
   }
 
   get offers(): SearchProduct[] {

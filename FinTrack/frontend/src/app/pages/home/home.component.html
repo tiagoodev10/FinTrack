@@ -24,11 +24,18 @@
       <span class="theme-toggle-label">{{ theme === 'dark' ? 'Tema claro' : 'Tema escuro' }}</span>
     </button>
 
-    <a class="header-action" href="#comparacao">
-      <span class="header-action-wide">Começar a economizar</span>
-      <span class="header-action-compact">Economizar</span>
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
+    @if (currentUser; as user) {
+      <button class="header-action" type="button" (click)="logout()" [title]="'Sair de ' + user.name_user">
+        <span class="header-action-wide">Sair · {{ user.name_user }}</span>
+        <span class="header-action-compact">Sair</span>
+      </button>
+    } @else {
+      <a class="header-action" routerLink="/login">
+        <span class="header-action-wide">Entrar</span>
+        <span class="header-action-compact">Entrar</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    }
   </header>
 
   <main>

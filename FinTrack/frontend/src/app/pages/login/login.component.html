@@ -1,0 +1,33 @@
+<main class="auth-page">
+  <a class="auth-brand" routerLink="/" aria-label="Voltar ao início">
+    <strong>fintrack</strong><small>COMPRE MELHOR</small>
+  </a>
+
+  <section class="auth-card" aria-labelledby="login-title">
+    <p class="auth-kicker">BEM-VINDO DE VOLTA</p>
+    <h1 id="login-title">Entrar na sua conta</h1>
+    <p class="auth-copy">Use seu e-mail e senha para continuar.</p>
+
+    <form (ngSubmit)="submit()" class="auth-form">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required>
+
+      @if (error) {
+        <p class="auth-error" role="alert">{{ error }}</p>
+      }
+
+      <button class="auth-submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <button class="google-button" type="button" disabled title="Integração do Google disponível na próxima etapa">
+      <span aria-hidden="true">G</span> Continuar com Google
+    </button>
+
+    <p class="auth-switch">Ainda não tem conta? <a routerLink="/register">Criar conta</a></p>
+  </section>
+</main>
