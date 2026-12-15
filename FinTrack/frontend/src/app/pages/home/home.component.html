@@ -1,10 +1,10 @@
 <div class="home-page">
   <header class="site-header">
-    <a class="brand" routerLink="/" aria-label="FinTrack, início">
+    <a class="brand" routerLink="/search" aria-label="FinTrack, início">
       <span class="brand-copy"><strong>fintrack</strong><small>COMPRE MELHOR</small></span>
     </a>
 
-    <nav class="desktop-nav" aria-label="Navegação principal">
+    <nav class="desktop-nav dock-nav" aria-label="Navegação principal">
       <a href="#comparacao">Comparar preços</a>
       <a href="#como-funciona">Como funciona</a>
     </nav>
@@ -71,16 +71,17 @@
           @if (bestOffer; as best) {
           <div class="preview-top">
             <span class="preview-status"><i></i> RESULTADO DA PESQUISA</span>
-            <span class="preview-mark" aria-hidden="true">↗</span>
+            <button class="preview-mark" type="button" aria-label="Abrir comparação completa" title="Abrir comparação completa" (click)="openOffer(best, $event)">↗</button>
           </div>
           <div class="preview-product">
-            <span class="preview-product-icon" aria-hidden="true">🛍️</span>
+            <img class="preview-product-image" [src]="best.imageUrl || ''" [alt]="best.title" [hidden]="!best.imageUrl" (error)="showImageFallback($event)">
+            <span class="preview-product-icon" [hidden]="!!best.imageUrl" aria-hidden="true">🛍️</span>
             <span><strong>{{ best.title }}</strong><small>{{ best.store || 'Loja não informada' }}</small></span>
           </div>
           <div class="preview-price">
             <div><strong>{{ displayPrice(best) }}</strong><span>menor preço encontrado</span></div>
           </div>
-          <div class="preview-chart" role="group" [attr.aria-label]="'Preços encontrados para ' + productName">
+          <div class="preview-chart" role="group" [attr.aria-label]="'Preços encontrados para ' + productName + '. Selecione uma barra para abrir os detalhes da oferta.'">
             @for (offer of pricedOffers.slice(0, 4); track $index) {
               <button
                 class="preview-bar"
@@ -90,6 +91,7 @@
                 [style.--bar-height]="barHeight(offer) + '%'"
                 [attr.aria-label]="offerDescription(offer)"
                 [title]="offerDescription(offer)"
+                (click)="openOffer(offer, $event)"
               >
                 <span class="preview-tooltip">{{ offerDescription(offer) }}</span>
                 <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
@@ -144,7 +146,7 @@
           <h2 id="results-title">Ofertas para <span>{{ productName || 'seu produto' }}</span></h2>
           <p class="results-subtitle">Preços e imagens retornados pela pesquisa atual.</p>
         </div>
-        <div class="result-count"><span class="live-dot"></span><span>{{ searchProducts.length }} resultados</span></div>
+        <div class="result-count" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span>{{ offers.length }} resultados</span></div>
       </div>
 
       @if (searchLoading) {
@@ -155,6 +157,7 @@
         @if (searchApiWarning) {
           <p class="live-results-message" role="status">{{ searchApiWarning }}</p>
         }
+
         @if (bestOffer; as best) {
           <article class="best-offer" aria-label="Menor preço encontrado">
             <div class="best-ribbon"><span aria-hidden="true">✦</span> MENOR PREÇO</div>
@@ -188,50 +191,143 @@
           </article>
         }
 
-        <div class="offers-heading">
-          <div>
-            <h3>Resultados da pesquisa</h3>
-            <p>Ordenados pelo menor preço quando informado pela loja.</p>
-          </div>
-          <span class="sort-label"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M6 10h8m-6 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Menor preço</span>
-        </div>
-        <div class="offer-grid" aria-live="polite">
-          @for (offer of offers; track $index) {
-            <article class="offer-card" [class.is-best]="offer === bestOffer">
-              <div class="product-visual">
-                <img [src]="offer.imageUrl || ''" [alt]="offer.title" [hidden]="!offer.imageUrl" loading="lazy" (error)="showImageFallback($event)">
-                <span class="live-result-placeholder" [hidden]="!!offer.imageUrl" aria-hidden="true">🛍️</span>
-              </div>
-              <div class="offer-details">
-                @if (offer.isInternational) {
-                  <span class="international-badge" title="Preço convertido de USD para BRL; frete e impostos podem variar.">🌐 Produto internacional</span>
-                }
-                <div class="store-identity">
-                  <span class="store-logo" aria-hidden="true">{{ (offer.store || 'L').slice(0, 1).toUpperCase() }}</span>
-                  <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>
+        <div class="offers-layout" [class.has-price-filters]="hasPriceResults">
+          <div class="offers-main">
+            @if (offers.length === 0) {
+              <p class="live-results-message" role="status">Nenhuma oferta corresponde à faixa de preço selecionada. Ajuste ou limpe os filtros.</p>
+            } @else {
+              <div class="offers-heading">
+                <div>
+                  <h3>Resultados da pesquisa</h3>
+                  <p>Ofertas ordenadas conforme os preços retornados pela pesquisa.</p>
                 </div>
-                <span class="offer-product-name">{{ offer.title }}</span>
-                @if (offer.rating !== null || offer.reviews !== null) {
-                  <div class="offer-meta">
-                    @if (offer.rating !== null) { <span>★ {{ offer.rating }}</span> }
-                    @if (offer.reviews !== null) { <span>{{ offer.reviews }} avaliações</span> }
-                  </div>
-                }
-                @if (offer.delivery) {
-                  <div class="offer-meta"><span>{{ offer.delivery }}</span></div>
+                <label class="sort-label">Ordenar
+                  <select [(ngModel)]="sortOrder" name="sortOrder" aria-label="Ordenar ofertas">
+                    <option value="lowest">Menor preço</option>
+                    <option value="highest">Maior preço</option>
+                    <option value="relevance">Relevância</option>
+                  </select>
+                </label>
+              </div>
+              <div class="offer-grid" aria-live="polite">
+                @for (offer of offers; track $index) {
+                  <article class="offer-card" [class.is-best]="offer === bestOffer">
+                    <div class="product-visual">
+                      <img [src]="offer.imageUrl || ''" [alt]="offer.title" [hidden]="!offer.imageUrl" loading="lazy" (error)="showImageFallback($event)">
+                      <span class="live-result-placeholder" [hidden]="!!offer.imageUrl" aria-hidden="true">🛍️</span>
+                    </div>
+                    <div class="offer-details">
+                      @if (offer.isInternational) {
+                        <span class="international-badge" title="Preço convertido de USD para BRL; frete e impostos podem variar.">🌐 Produto internacional</span>
+                      }
+                      <div class="store-identity">
+                        <span class="store-logo" aria-hidden="true">{{ (offer.store || 'L').slice(0, 1).toUpperCase() }}</span>
+                        <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>
+                      </div>
+                      <span class="offer-product-name">{{ offer.title }}</span>
+                      @if (offer.rating !== null || offer.reviews !== null) {
+                        <div class="offer-meta">
+                          @if (offer.rating !== null) { <span>★ {{ offer.rating }}</span> }
+                          @if (offer.reviews !== null) { <span>{{ offer.reviews }} avaliações</span> }
+                        </div>
+                      }
+                      @if (offer.delivery) {
+                        <div class="offer-meta"><span>{{ offer.delivery }}</span></div>
+                      }
+                    </div>
+                    <div class="offer-price"><strong>{{ displayPrice(offer) }}</strong></div>
+                    <button class="offer-details-button" type="button" (click)="openOffer(offer, $event)">Ver detalhes</button>
+                    @if (offer.url) {
+                      <a class="offer-button" [href]="offer.url" target="_blank" rel="noopener noreferrer">Ver produto <span aria-hidden="true">↗</span></a>
+                    }
+                  </article>
                 }
               </div>
-              <div class="offer-price"><strong>{{ displayPrice(offer) }}</strong></div>
-              @if (offer.url) {
-                <a class="offer-button" [href]="offer.url" target="_blank" rel="noopener noreferrer">Ver produto <span aria-hidden="true">↗</span></a>
-              }
-            </article>
+            }
+          </div>
+
+          @if (hasPriceResults) {
+            <aside id="price-filters" class="search-filters" [class.open]="filtersOpen" aria-label="Filtros de preço">
+              <button class="filter-mobile-trigger" type="button" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen" aria-controls="price-filter-controls">Filtros de preço</button>
+              <div id="price-filter-controls" class="filter-controls">
+                <div class="filter-title"><strong>Preço</strong><button type="button" (click)="clearFilters()">Limpar filtros</button></div>
+                <div class="price-fields">
+                  <label for="min-price">Mínimo
+                    <input id="min-price" type="number" min="0" step="0.01" [(ngModel)]="minPrice" name="minPrice" placeholder="Sem mínimo">
+                  </label>
+                  <label for="max-price">Máximo
+                    <input id="max-price" type="number" min="0" step="0.01" [(ngModel)]="maxPrice" name="maxPrice" placeholder="Sem máximo">
+                  </label>
+                </div>
+                @if (filterError) { <p class="filter-error" role="alert">{{ filterError }}</p> }
+                <button class="apply-filters" type="button" (click)="applyFilters()">Aplicar filtros</button>
+              </div>
+            </aside>
           }
         </div>
       } @else {
         <p class="live-results-message">{{ hasSearched ? 'Nenhum produto encontrado para esta pesquisa.' : 'Faça uma pesquisa para ver preços e ofertas atuais.' }}</p>
       }
     </section>
+
+    @if (selectedOffer; as offer) {
+      <div class="offer-modal-backdrop" role="presentation" (click)="closeOffer()">
+        <section class="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" (click)="$event.stopPropagation()">
+          <button id="offer-modal-close" class="modal-close" type="button" (click)="closeOffer()" aria-label="Fechar detalhes da oferta">×</button>
+          <div class="modal-product">
+            <div class="modal-image">
+              <img [src]="offer.imageUrl || ''" [alt]="offer.title" [hidden]="!offer.imageUrl" (error)="showImageFallback($event)">
+              <span [hidden]="!!offer.imageUrl" aria-hidden="true">🛍️</span>
+            </div>
+            @if (offer.priceValue !== null) { <span class="modal-ribbon">Melhor oferta nesta lista</span> }
+          </div>
+          <div class="modal-content">
+            <p class="modal-store">{{ offer.store || 'Loja não informada' }}</p>
+            <h2 id="offer-modal-title">{{ offer.title }}</h2>
+            <strong class="modal-price">{{ displayPrice(offer) }}</strong>
+            @if (offer.delivery) { <p class="modal-meta">{{ offer.delivery }}</p> }
+            @if (offer.url) { <a class="modal-link" [href]="offer.url" target="_blank" rel="noopener noreferrer">Acessar oferta <span aria-hidden="true">↗</span></a> }
+            @if (comparisonOffers.length) {
+              <div class="modal-comparison">
+                <h3>Ofertas encontradas</h3>
+                <div class="modal-chart" role="group" [attr.aria-label]="'Gráfico comparativo de preços para ' + productName">
+                  @for (item of pricedOffers; track $index) {
+                    <button
+                      class="modal-chart-bar"
+                      type="button"
+                      [class.selected]="item === offer"
+                      [style.--bar-height]="barHeight(item) + '%'"
+                      [attr.aria-label]="offerDescription(item)"
+                      [title]="offerDescription(item)"
+                      (click)="selectOffer(item)"
+                    >
+                      <span class="modal-chart-value">{{ displayPrice(item) }}</span>
+                      <span class="modal-chart-track"><span></span></span>
+                      <span class="modal-chart-label">{{ item.store || 'Loja' }}</span>
+                    </button>
+                  }
+                </div>
+                <div class="modal-offer-list" aria-label="Todas as ofertas">
+                  @for (item of comparisonOffers; track $index) {
+                    <button class="modal-offer-row" type="button" [class.selected]="item === offer" (click)="selectOffer(item)">
+                      <span class="modal-list-image">
+                        <img [src]="item.imageUrl || ''" alt="" [hidden]="!item.imageUrl" (error)="showImageFallback($event)">
+                        <span [hidden]="!!item.imageUrl" aria-hidden="true">🛍️</span>
+                      </span>
+                      <span class="modal-row-copy">
+                        <strong>{{ item.title }}</strong>
+                        <small>{{ item.store || 'Loja não informada' }}</small>
+                      </span>
+                      <strong class="modal-row-price">{{ displayPrice(item) }}</strong>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
 
     <section class="how-it-works" id="como-funciona">
       <div class="how-heading">

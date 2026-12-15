@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiService, SearchProduct } from '../../services/api.service';
 import { AuthService, AuthUser } from '../../services/auth.service';
 
@@ -26,6 +26,15 @@ export class HomeComponent {
   searchProducts: SearchProduct[] = [];
   hasSearched = false;
   private searchRequestId = 0;
+  minPrice: number | null = null;
+  maxPrice: number | null = null;
+  private appliedMinPrice: number | null = null;
+  private appliedMaxPrice: number | null = null;
+  filterError = '';
+  sortOrder: 'lowest' | 'highest' | 'relevance' = 'lowest';
+  selectedOffer: SearchProduct | null = null;
+  filtersOpen = false;
+  private modalTrigger: HTMLElement | null = null;
 
   get currentUser(): AuthUser | null {
     return this.auth.user;
@@ -34,6 +43,7 @@ export class HomeComponent {
   constructor(
     private readonly api: ApiService,
     private readonly auth: AuthService,
+    private readonly router: Router,
     private readonly changeDetector: ChangeDetectorRef,
   ) {
     const savedTheme = typeof localStorage === 'undefined'
@@ -44,24 +54,48 @@ export class HomeComponent {
 
   logout(): void {
     this.auth.logout().subscribe({
-      complete: () => this.changeDetector.markForCheck(),
+      complete: () => {
+        this.changeDetector.markForCheck();
+        void this.router.navigateByUrl('/');
+      },
     });
   }
 
   get offers(): SearchProduct[] {
-    return [...this.searchProducts].sort((first, second) => {
+    const filtered = this.searchProducts.filter((offer) => {
+      if (offer.priceValue === null) return this.appliedMinPrice === null && this.appliedMaxPrice === null;
+      if (this.appliedMinPrice !== null && offer.priceValue < this.appliedMinPrice) return false;
+      if (this.appliedMaxPrice !== null && offer.priceValue > this.appliedMaxPrice) return false;
+      return true;
+    });
+    return [...filtered].sort((first, second) => {
+      if (this.sortOrder === 'relevance') return 0;
+      if (first.priceValue === null) return 1;
+      if (second.priceValue === null) return -1;
+      if (this.sortOrder === 'highest') return second.priceValue - first.priceValue;
+      return first.priceValue - second.priceValue;
+    });
+  }
+
+  get pricedOffers(): SearchProduct[] {
+    return this.comparisonOffers.filter((offer) => offer.priceValue !== null);
+  }
+
+  get comparisonOffers(): SearchProduct[] {
+    return [...this.offers].sort((first, second) => {
       if (first.priceValue === null) return 1;
       if (second.priceValue === null) return -1;
       return first.priceValue - second.priceValue;
     });
   }
 
-  get pricedOffers(): SearchProduct[] {
-    return this.offers.filter((offer) => offer.priceValue !== null);
-  }
-
   get bestOffer(): SearchProduct | null {
-    return this.pricedOffers[0] ?? null;
+    return this.pricedOffers.reduce<SearchProduct | null>((best, offer) => {
+      if (!best || (offer.priceValue !== null && best.priceValue !== null && offer.priceValue < best.priceValue)) {
+        return offer;
+      }
+      return best;
+    }, null);
   }
 
   get lowestPrice(): number | null {
@@ -69,7 +103,15 @@ export class HomeComponent {
   }
 
   get highestPrice(): number | null {
-    return this.pricedOffers[this.pricedOffers.length - 1]?.priceValue ?? null;
+    return this.pricedOffers.reduce<number | null>((highest, offer) => {
+      if (offer.priceValue === null) return highest;
+      return highest === null ? offer.priceValue : Math.max(highest, offer.priceValue);
+    }, null);
+  }
+
+  get hasPriceResults(): boolean {
+    return this.hasSearched && !this.searchLoading
+      && this.searchProducts.some((offer) => offer.priceValue !== null);
   }
 
   formatPrice(price: number): string {
@@ -106,7 +148,7 @@ export class HomeComponent {
           : '';
 
     const price = offer.priceValue === null ? offer.price ?? 'preço indisponível' : this.formatPrice(offer.priceValue);
-    return `${offer.store ?? 'Loja não informada'}: ${price}${label ? `, ${label}` : ''}`;
+    return `${offer.title} — ${offer.store ?? 'Loja não informada'}: ${price}${label ? `, ${label}` : ''}`;
   }
 
   searchProduct(): void {
@@ -122,6 +164,7 @@ export class HomeComponent {
     this.searchApiError = '';
     this.searchApiWarning = '';
     this.searchProducts = [];
+    this.clearFilters();
     this.hasSearched = true;
     this.searchLoading = true;
     const requestId = ++this.searchRequestId;
@@ -180,6 +223,72 @@ export class HomeComponent {
     if (fallback instanceof HTMLElement) {
       fallback.hidden = false;
     }
+  }
+
+  openOffer(offer: SearchProduct, event: Event): void {
+    this.modalTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.selectedOffer = offer;
+    requestAnimationFrame(() => document.getElementById('offer-modal-close')?.focus());
+  }
+
+  selectOffer(offer: SearchProduct): void {
+    this.selectedOffer = offer;
+  }
+
+  closeOffer(): void {
+    this.selectedOffer = null;
+    this.modalTrigger?.focus();
+    this.modalTrigger = null;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.selectedOffer) return;
+    if (event.key === 'Escape') {
+      this.closeOffer();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const dialog = document.querySelector<HTMLElement>('.offer-modal');
+    const focusable = dialog?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!focusable?.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  clearFilters(): void {
+    this.minPrice = null;
+    this.maxPrice = null;
+    this.appliedMinPrice = null;
+    this.appliedMaxPrice = null;
+    this.filterError = '';
+    this.sortOrder = 'lowest';
+  }
+
+  applyFilters(): void {
+    this.filterError = '';
+    if ((this.minPrice !== null && (!Number.isFinite(this.minPrice) || this.minPrice < 0))
+      || (this.maxPrice !== null && (!Number.isFinite(this.maxPrice) || this.maxPrice < 0))) {
+      this.filterError = 'Informe valores de preço iguais ou maiores que zero.';
+      return;
+    }
+    if (this.minPrice !== null && this.maxPrice !== null && this.minPrice > this.maxPrice) {
+      this.filterError = 'O preço mínimo não pode ser maior que o preço máximo.';
+      return;
+    }
+    this.appliedMinPrice = this.minPrice;
+    this.appliedMaxPrice = this.maxPrice;
+    this.filtersOpen = false;
   }
 
   private errorMessage(error: unknown, fallback: string): string {
