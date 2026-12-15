@@ -1,33 +1,96 @@
 <main class="auth-page">
-  <a class="auth-brand" routerLink="/" aria-label="Voltar ao início">
-    <strong>fintrack</strong><small>COMPRE MELHOR</small>
-  </a>
+  <section class="auth-shell" [class.register-mode]="isRegister" aria-label="Acesso ao FinTrack">
+    <div class="auth-form-side">
+      <a class="brand auth-brand" routerLink="/" aria-label="FinTrack, início">
+        <span class="brand-copy"><strong>fintrack</strong><small>COMPRE MELHOR</small></span>
+      </a>
 
-  <section class="auth-card" aria-labelledby="login-title">
-    <p class="auth-kicker">BEM-VINDO DE VOLTA</p>
-    <h1 id="login-title">Entrar na sua conta</h1>
-    <p class="auth-copy">Use seu e-mail e senha para continuar.</p>
+      <section class="auth-card" [class.is-hidden]="isRegister" [attr.aria-hidden]="isRegister">
+        <p class="auth-kicker">BEM-VINDO DE VOLTA</p>
+        <h1 id="login-title">Entre na sua conta</h1>
+        <p class="auth-copy">Acompanhe produtos e encontre o melhor preço.</p>
+        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="isRegister ? '' : null">
+          <div class="field">
+            <label for="login-email">E-mail <span aria-hidden="true">*</span></label>
+            <input id="login-email" name="loginEmail" type="email" [(ngModel)]="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Senha <span aria-hidden="true">*</span></label>
+            <div class="password-field">
+              <input id="login-password" name="loginPassword" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required>
+              <button type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'">
+                {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+          </div>
+          <label class="remember"><input type="checkbox" name="remember" [(ngModel)]="remember"> Manter conectado</label>
+          @if (error && !isRegister) { <p class="auth-error" role="alert">{{ error }}</p> }
+          <button class="auth-submit" type="submit" [disabled]="loading">{{ loading && !isRegister ? 'Entrando...' : 'Entrar' }}</button>
+        </form>
+        <p class="auth-switch">Ainda não tem conta? <button type="button" (click)="toggleMode()">Criar conta</button></p>
+      </section>
 
-    <form (ngSubmit)="submit()" class="auth-form">
-      <label for="email">E-mail</label>
-      <input id="email" name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+      <section class="auth-card register-card" [class.is-hidden]="!isRegister" [attr.aria-hidden]="!isRegister">
+        <p class="auth-kicker">COMECE A ECONOMIZAR</p>
+        <h1 id="register-title">Crie sua conta</h1>
+        <p class="auth-copy">Leva menos de um minuto.</p>
+        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="!isRegister ? '' : null">
+          <div class="field">
+            <label for="register-name">Nome <span aria-hidden="true">*</span></label>
+            <input id="register-name" name="registerName" type="text" [(ngModel)]="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="register-email">E-mail <span aria-hidden="true">*</span></label>
+            <input id="register-email" name="registerEmail" type="email" [(ngModel)]="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="register-password">Senha <span aria-hidden="true">*</span></label>
+            <input id="register-password" name="registerPassword" type="password" [(ngModel)]="password" autocomplete="new-password" minlength="8" required aria-describedby="password-guidance">
+            <small id="password-guidance" class="password-tip">Use pelo menos 8 caracteres.</small>
+          </div>
+          @if (error && isRegister) { <p class="auth-error" role="alert">{{ error }}</p> }
+          <button class="auth-submit" type="submit" [disabled]="loading">{{ loading && isRegister ? 'Criando conta...' : 'Criar conta' }}</button>
+        </form>
+        <p class="auth-switch">Já possui conta? <button type="button" (click)="toggleMode()">Voltar para login</button></p>
+      </section>
+    </div>
 
-      <label for="password">Senha</label>
-      <input id="password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required>
+    <aside class="auth-demo" aria-label="Demonstração das vantagens do FinTrack">
+      <div class="demo-scene login-scene" [class.scene-hidden]="isRegister" [attr.aria-hidden]="isRegister">
+        <div class="demo-copy">
+          <span class="demo-kicker">MENOR PREÇO. MELHOR ESCOLHA.</span>
+          <h2>Compare antes<br>de comprar.</h2>
+          <p>Encontre opções, compare lojas e escolha com mais confiança.</p>
+        </div>
+        <div class="demo-visual comparison-visual" aria-hidden="true">
+          <div class="visual-heading"><span>Comparação de ofertas</span><i></i></div>
+          <div class="visual-offer"><span class="visual-store">A</span><span class="visual-line"><i></i><i></i></span><b></b></div>
+          <div class="visual-offer"><span class="visual-store">B</span><span class="visual-line"><i></i><i></i></span><b></b></div>
+          <div class="visual-offer"><span class="visual-store">C</span><span class="visual-line"><i></i><i></i></span><b></b></div>
+          <div class="visual-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
 
-      @if (error) {
-        <p class="auth-error" role="alert">{{ error }}</p>
+      <div class="demo-scene register-scene" [class.scene-hidden]="!isRegister" [attr.aria-hidden]="!isRegister">
+        <div class="demo-copy">
+          <span class="demo-kicker">BEM-VINDO ÀS COMPRAS INTELIGENTES</span>
+          <h2>Sua próxima compra<br>começa melhor.</h2>
+          <p>Crie sua conta e tenha uma forma simples de pesquisar e comparar ofertas.</p>
+        </div>
+        <div class="demo-benefits">
+          <div class="demo-benefit"><strong>01</strong><span><b>Pesquise</b><small>Encontre produtos em segundos</small></span></div>
+          <div class="demo-benefit"><strong>02</strong><span><b>Compare</b><small>Veja ofertas reunidas em um lugar</small></span></div>
+          <div class="demo-benefit"><strong>03</strong><span><b>Escolha</b><small>Compre com mais confiança</small></span></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="brand-carousel" aria-label="Marcas de exemplo para pesquisa: Apple, Samsung, Xiaomi, Motorola, Lenovo, ASUS, Logitech, Sony, JBL e LG">
+    <div class="brand-track" aria-hidden="true">
+      @for (brand of ['Apple','Samsung','Xiaomi','Motorola','Lenovo','ASUS','Logitech','Sony','JBL','LG','Apple','Samsung','Xiaomi','Motorola','Lenovo','ASUS','Logitech','Sony','JBL','LG']; track $index) {
+        <span>{{ brand }}</span>
       }
-
-      <button class="auth-submit" type="submit" [disabled]="loading">
-        {{ loading ? 'Entrando...' : 'Entrar' }}
-      </button>
-    </form>
-
-    <button class="google-button" type="button" disabled title="Integração do Google disponível na próxima etapa">
-      <span aria-hidden="true">G</span> Continuar com Google
-    </button>
-
-    <p class="auth-switch">Ainda não tem conta? <a routerLink="/register">Criar conta</a></p>
+    </div>
   </section>
 </main>

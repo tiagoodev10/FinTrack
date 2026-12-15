@@ -2122,3 +2122,309 @@ html[data-theme="light"] .toast {
   color: #294432;
   box-shadow: 0 9px 28px rgba(25, 52, 33, .13);
 }
+
+.site-header {
+  position: relative;
+  z-index: 20;
+  margin-top: 14px;
+  height: 58px;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid rgba(156, 181, 164, .13);
+  border-radius: 16px;
+  background: rgba(16, 23, 18, .82);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dock-nav {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  height: 38px;
+  align-items: center;
+  gap: 3px;
+  margin: 0 auto;
+  padding: 4px;
+  border: 1px solid rgba(156, 181, 164, .1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.dock-nav a {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 0 9px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.dock-nav a:first-child {
+  background: rgba(124, 192, 145, .12);
+  color: #b9dac2;
+}
+
+.comparison-section {
+  min-width: 0;
+}
+
+.offers-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.offers-layout.has-price-filters {
+  grid-template-columns: minmax(0, 1fr) 250px;
+}
+
+.offers-main {
+  min-width: 0;
+}
+
+.filter-mobile-trigger {
+  display: none;
+}
+
+.search-filters {
+  position: sticky;
+  top: 20px;
+  width: auto;
+  min-width: 0;
+  align-self: start;
+  display: grid;
+  gap: 0;
+  border: 1px solid #dfe7e1;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(30, 58, 38, .08);
+}
+
+.filter-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.filter-title,
+.price-fields,
+.sort-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #445248;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.filter-title button {
+  border: 0;
+  background: transparent;
+  color: #178953;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.price-fields { gap: 8px; }
+.price-fields label { display: grid; gap: 5px; font-size: 10px; }
+.price-fields input,
+.sort-field select {
+  width: 94px;
+  min-height: 40px;
+  border: 1px solid #dfe7e1;
+  border-radius: 8px;
+  padding: 0 8px;
+  background: #fbfdfb;
+  color: #304138;
+  outline: none;
+}
+.sort-field select { width: 116px; }
+.apply-filters { height: 38px; border: 0; border-radius: 8px; background: #168953; color: #fff; cursor: pointer; font-size: 11px; font-weight: 800; }
+.filter-error { margin: 0; color: #a52222; font-size: 12px; line-height: 1.4; }
+.sort-label { display: inline-flex; align-items: center; gap: 8px; }
+.sort-label select { min-height: 38px; border: 1px solid #dfe7e1; border-radius: 8px; padding: 0 8px; color: #304138; background: #fff; }
+
+.offer-details-button {
+  grid-column: 2 / 4;
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #d4e4d8;
+  border-radius: 8px;
+  color: #21613a;
+  background: #f5faf6;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+}
+.offer-details-button:hover { border-color: #8dbd99; background: #edf7ef; }
+
+.offer-modal-backdrop {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 10, 7, .52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: modal-fade .18s ease-out;
+}
+
+.offer-modal {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 38% 62%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 20px;
+  background: rgba(20, 32, 24, .94);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .38);
+  color: #edf4ee;
+  animation: modal-rise .22s ease-out;
+}
+
+.modal-close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 50%;
+  background: rgba(10, 16, 12, .66);
+  color: #fff;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.modal-product { min-height: 430px; display: grid; place-items: center; padding: 44px 24px 24px; border-right: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.04); }
+.modal-image { width: 220px; height: 220px; display: grid; place-items: center; border-radius: 18px; background: #fff; }
+.modal-image img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+.modal-image span { font-size: 70px; }
+.modal-ribbon { align-self: end; color: #b8dfc1; font-size: 11px; font-weight: 800; }
+.modal-content { display: grid; align-content: center; gap: 10px; padding: 48px; }
+.modal-store { margin: 0; color: #91caa1; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.modal-content h2 { margin: 0; font-size: 26px; line-height: 1.2; }
+.modal-price { color: #a7e4b5; font-size: 32px; }
+.modal-meta { margin: 0; color: #9fb0a4; font-size: 12px; }
+.modal-link { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; border-radius: 9px; background: #73c58c; color: #102217; font-size: 12px; font-weight: 850; }
+.modal-comparison { display: grid; gap: 10px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+.modal-comparison h3 { margin: 0; color: #c9d6ce; font-size: 13px; }
+.modal-chart { min-width: 0; display: flex; align-items: end; gap: 8px; overflow-x: auto; padding: 8px 2px 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.modal-chart-bar { position: relative; min-width: 74px; min-height: 126px; display: grid; grid-template-rows: 18px 1fr 18px; justify-items: center; gap: 5px; border: 1px solid transparent; border-radius: 8px; padding: 5px; color: #b7c8bc; background: transparent; cursor: pointer; }
+.modal-chart-bar:hover, .modal-chart-bar.selected { border-color: rgba(136,229,156,.45); background: rgba(136,229,156,.08); }
+.modal-chart-value { max-width: 100%; overflow: hidden; color: #e6f1e9; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.modal-chart-track { width: 100%; height: 68px; display: flex; align-items: end; justify-content: center; background: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, rgba(219,240,221,.06) 22px); }
+.modal-chart-track > span { width: 23px; height: var(--bar-height, 38%); border-radius: 5px 5px 1px 1px; background: #78cc8c; }
+.modal-chart-bar.selected .modal-chart-track > span { background: #a7ebb4; }
+.modal-chart-label { max-width: 100%; overflow: hidden; color: #aab9ae; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.modal-offer-list { max-height: 230px; display: grid; gap: 6px; overflow: auto; padding-right: 3px; }
+.modal-offer-row { min-width: 0; min-height: 58px; display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; padding: 6px 9px; color: #dce8df; background: rgba(255,255,255,.035); cursor: pointer; text-align: left; }
+.modal-offer-row:hover, .modal-offer-row.selected { border-color: rgba(136,229,156,.45); background: rgba(136,229,156,.08); }
+.modal-list-image { width: 42px; height: 42px; display: grid; place-items: center; overflow: hidden; border-radius: 7px; color: #567461; background: #edf5ef; font-size: 20px; }
+.modal-list-image img { width: 100%; height: 100%; object-fit: contain; }
+.modal-row-copy { min-width: 0; display: grid; gap: 4px; }
+.modal-row-copy strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.modal-row-copy small { color: #aab9ae; font-size: 10px; }
+.modal-row-price { color: #a7e4b5; font-size: 11px; white-space: nowrap; }
+
+@keyframes modal-fade { from { opacity: 0; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+@media (max-width: 860px) {
+  .site-header { width: calc(100% - 36px); }
+  .dock-nav { gap: 1px; }
+  .dock-nav a { padding-inline: 7px; font-size: 11px; }
+  .offers-layout.has-price-filters { grid-template-columns: minmax(0, 1fr) 225px; gap: 14px; }
+  .search-filters { position: sticky; }
+}
+
+@media (max-width: 680px) {
+  .site-header { margin-top: 8px; height: 54px; }
+  .site-header .desktop-nav { display: none; }
+  .offers-layout.has-price-filters { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .search-filters { position: static; display: block; border: 0; padding: 0; background: transparent; box-shadow: none; }
+  .filter-mobile-trigger { width: 100%; min-height: 42px; display: block; border: 1px solid #dfe7e1; border-radius: 8px; padding: 0 12px; color: #4a5a4f; background: #fff; cursor: pointer; text-align: left; }
+  .filter-controls { display: none; margin-top: 10px; border: 1px solid #dfe7e1; border-radius: 12px; padding: 14px; background: #fff; }
+  .search-filters.open .filter-controls { display: grid; }
+  .offer-modal-backdrop { align-items: end; padding: 0; }
+  .offer-modal { max-height: 88vh; grid-template-columns: 1fr; border-radius: 20px 20px 0 0; }
+  .modal-product { min-height: 220px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .modal-image { width: 150px; height: 150px; }
+  .modal-content { padding: 28px 24px 32px; }
+  .modal-content h2 { font-size: 21px; }
+  .modal-price { font-size: 27px; }
+  .modal-offer-list { max-height: 190px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-modal-backdrop,
+  .offer-modal { animation: none; }
+}
+
+.site-header .theme-toggle,
+.site-header .header-action {
+  border-color: #3a4b40;
+  background: #19221c;
+  color: #fff;
+}
+
+.site-header .theme-toggle:hover,
+.site-header .header-action:hover {
+  border-color: #55725d;
+  background: #243329;
+  color: #fff;
+}
+
+.site-header .theme-toggle:active,
+.site-header .header-action:active {
+  background: #101712;
+}
+
+html[data-theme="light"] .site-header .theme-toggle,
+html[data-theme="light"] .site-header .header-action {
+  border-color: #3a4b40;
+  background: #19221c;
+  color: #fff;
+}
+
+html[data-theme="light"] .site-header .theme-toggle:hover,
+html[data-theme="light"] .site-header .header-action:hover {
+  border-color: #55725d;
+  background: #243329;
+  color: #fff;
+}
+
+html[data-theme="light"] .site-header .theme-toggle:active,
+html[data-theme="light"] .site-header .header-action:active {
+  background: #101712;
+}
+
+.preview-mark {
+  color: #a6eab5;
+  cursor: pointer;
+  font: inherit;
+}
+
+.preview-mark:hover {
+  border-color: rgba(216, 243, 220, .4);
+  background: rgba(255, 255, 255, .08);
+}
+
+.preview-product-image {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(224, 245, 227, .12);
+  border-radius: 10px;
+  padding: 3px;
+  object-fit: contain;
+  background: #fff;
+}

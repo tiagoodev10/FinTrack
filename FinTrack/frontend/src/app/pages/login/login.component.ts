@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -11,9 +11,13 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+  name = '';
   email = '';
   password = '';
+  remember = false;
+  showPassword = false;
+  isRegister = false;
   loading = false;
   error = '';
 
@@ -22,16 +26,31 @@ export class LoginComponent {
     private readonly router: Router,
   ) {}
 
+  ngOnInit(): void {
+    this.isRegister = this.router.url === '/register';
+    if (this.auth.accessToken) {
+      void this.router.navigateByUrl('/search');
+    }
+  }
+
+  toggleMode(): void {
+    this.isRegister = !this.isRegister;
+    this.error = '';
+  }
+
   submit(): void {
     this.loading = true;
     this.error = '';
-    this.auth.login(this.email.trim(), this.password).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+    const request = this.isRegister
+      ? this.auth.register(this.name.trim(), this.email.trim(), this.password)
+      : this.auth.login(this.email.trim(), this.password);
+    request.subscribe({
+      next: () => this.router.navigateByUrl('/search'),
       error: (error: unknown) => {
         this.loading = false;
         this.error = error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
           ? error.error.message
-          : 'Não foi possível entrar.';
+          : this.isRegister ? 'Não foi possível criar a conta.' : 'Não foi possível entrar.';
       },
     });
   }
