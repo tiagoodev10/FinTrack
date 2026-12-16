@@ -67,6 +67,9 @@ O projeto segue uma organização que separa as responsabilidades entre interfac
 ## Execução local
 
 1. Configure `FinTrack/backend/.env` com os dados do MySQL e `SERP_API_KEY` (use `.env.example` como referência).
+   Para login Google, configure `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI`.
+   Cadastre no Google Cloud o URI exato `http://localhost:3000/api/auth/google/callback` como redirect autorizado;
+   `FRONTEND_URL` deve apontar para a origem onde o Angular está sendo servido.
 2. Inicie a API com `npm --prefix FinTrack/backend run dev`.
 3. Inicie o front com `npm --prefix FinTrack/frontend start -- --host localhost --port 4200`.
 4. Acesse `http://localhost:4200`. O proxy do Angular encaminha `/api` para a API na porta 3000.

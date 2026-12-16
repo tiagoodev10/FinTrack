@@ -6,6 +6,7 @@ const defineProductOffer = require("./ProductOffers");
 const definePriceHistory = require("./PriceHistory");
 const defineUser = require("./Users");
 const defineRefreshToken = require("./RefreshToken");
+const defineGoogleAuthCode = require("./GoogleAuthCode");
 
 const initModels = (sequelize) => {
     const Product = defineProduct(sequelize, DataTypes);
@@ -14,6 +15,7 @@ const initModels = (sequelize) => {
     const PriceHistory = definePriceHistory(sequelize, DataTypes);
     const User = defineUser(sequelize, DataTypes);
     const RefreshToken = defineRefreshToken(sequelize, DataTypes);
+    const GoogleAuthCode = defineGoogleAuthCode(sequelize, DataTypes);
 
     Product.hasMany(ProductOffer, {
         foreignKey: "id_prod",
@@ -74,8 +76,22 @@ const initModels = (sequelize) => {
         onUpdate: "CASCADE",
         as: "user"
     });
+    User.hasMany(GoogleAuthCode, {
+        foreignKey: "id_user",
+        sourceKey: "id_user",
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+        as: "googleAuthCodes"
+    });
+    GoogleAuthCode.belongsTo(User, {
+        foreignKey: "id_user",
+        targetKey: "id_user",
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+        as: "user"
+    });
 
-    return { Product, Store, ProductOffer, PriceHistory, User, RefreshToken };
+    return { Product, Store, ProductOffer, PriceHistory, User, RefreshToken, GoogleAuthCode };
 };
 
 module.exports = initModels;

@@ -54,4 +54,10 @@ export class LoginComponent implements OnInit {
       },
     });
   }
+
+  continueWithGoogle(): void {
+    this.loading = true;
+    this.error = '';
+    this.auth.startGoogleAuth();
+  }
 }
