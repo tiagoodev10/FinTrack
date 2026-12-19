@@ -46,6 +46,15 @@ export class AuthService {
       .pipe(tap((response) => this.saveSession(response)));
   }
 
+  startGoogleAuth(): void {
+    window.location.assign(`${this.baseUrl}/google`);
+  }
+
+  exchangeGoogleCode(code: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.baseUrl}/google/exchange`, { code })
+      .pipe(tap((response) => this.saveSession(response)));
+  }
+
   refresh(): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.baseUrl}/refresh`, {
       refreshToken: this.refreshToken,

@@ -15,6 +15,11 @@ module.exports = (sequelize, DataTypes) => sequelize.define(
 			allowNull: false,
 			unique: true
 		},
+		google_subject: {
+			type: DataTypes.STRING(255),
+			allowNull: true,
+			unique: true
+		},
 		password_hash: {
 			type: DataTypes.STRING(255),
 			allowNull: false

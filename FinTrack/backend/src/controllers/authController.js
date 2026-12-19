@@ -1,8 +1,15 @@
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const { models } = require("../config/database");
+const { Op } = require("sequelize");
+const { OAuth2Client } = require("google-auth-library");
+const { models, sequelize } = require("../config/database");
 const logger = require("../utils/logger");
+
+const GOOGLE_STATE_COOKIE = "fintrack-google-state";
+const GOOGLE_VERIFIER_COOKIE = "fintrack-google-verifier";
+const GOOGLE_STATE_MAX_AGE = 10 * 60 * 1000;
+const GOOGLE_CODE_MAX_AGE = 60 * 1000;
 
 const publicUser = (user) => ({
 	id_user: user.id_user,
@@ -11,6 +18,71 @@ const publicUser = (user) => ({
 });
 
 const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+const googleConfig = () => {
+	const clientId = process.env.GOOGLE_CLIENT_ID || process.env.OAUTH_CLIENT_ID;
+	const clientSecret = process.env.GOOGLE_CLIENT_SECRET || process.env.OAUTH_CLIENT_SECRET;
+	const redirectUri = process.env.GOOGLE_REDIRECT_URI || (
+		process.env.NODE_ENV === "production"
+			? ""
+			: `http://localhost:${process.env.PORT || 3000}/api/auth/google/callback`
+	);
+	if (!clientId || !clientSecret || !redirectUri) {
+		throw new Error("Google OAuth não está configurado.");
+	}
+	const parsedRedirectUri = new URL(redirectUri);
+	if (
+		!["http:", "https:"].includes(parsedRedirectUri.protocol) ||
+		(process.env.NODE_ENV === "production" && parsedRedirectUri.protocol !== "https:")
+	) {
+		throw new Error("O redirect URI do Google deve usar HTTPS em produção.");
+	}
+	return {
+		clientId,
+		client: new OAuth2Client(clientId, clientSecret, redirectUri)
+	};
+};
+
+const getFrontendCallbackUrl = (error) => {
+	const frontendUrl = process.env.FRONTEND_URL || (
+		process.env.NODE_ENV === "production" ? "" : "http://localhost:5500"
+	);
+	if (!frontendUrl) throw new Error("FRONTEND_URL não está configurado.");
+	const callbackUrl = new URL("/auth/google/callback", frontendUrl);
+	if (
+		!["http:", "https:"].includes(callbackUrl.protocol) ||
+		(process.env.NODE_ENV === "production" && callbackUrl.protocol !== "https:")
+	) {
+		throw new Error("FRONTEND_URL deve usar HTTPS em produção.");
+	}
+	if (error) callbackUrl.hash = new URLSearchParams({ error }).toString();
+	return callbackUrl.toString();
+};
+
+const getCookie = (req, name) => {
+	const cookies = req.headers.cookie?.split(";") ?? [];
+	for (const cookie of cookies) {
+		const separator = cookie.indexOf("=");
+		if (separator < 0 || cookie.slice(0, separator).trim() !== name) continue;
+		try {
+			return decodeURIComponent(cookie.slice(separator + 1).trim());
+		} catch {
+			return "";
+		}
+	}
+	return "";
+};
+
+const secureCookieOptions = (maxAge) => ({
+	httpOnly: true,
+	secure: process.env.NODE_ENV === "production",
+	sameSite: "lax",
+	maxAge,
+	path: "/api/auth/google/callback"
+});
+
+const googleFailure = (res, error = "google_auth_failed") =>
+	res.redirect(302, getFrontendCallbackUrl(error));
 
 const getExpiration = (token) => {
 	const payload = jwt.decode(token);
@@ -169,4 +241,151 @@ const me = async (req, res) => {
 	}
 };
 
-module.exports = { register, login, refresh, logout, me };
+const googleStart = async (req, res) => {
+	try {
+		const { client } = googleConfig();
+		const state = crypto.randomBytes(32).toString("base64url");
+		const { codeVerifier, codeChallenge } = await client.generateCodeVerifierAsync();
+		res.cookie(GOOGLE_STATE_COOKIE, state, secureCookieOptions(GOOGLE_STATE_MAX_AGE));
+		res.cookie(GOOGLE_VERIFIER_COOKIE, codeVerifier, secureCookieOptions(GOOGLE_STATE_MAX_AGE));
+		return res.redirect(client.generateAuthUrl({
+			access_type: "online",
+			prompt: "select_account",
+			scope: ["openid", "email", "profile"],
+			state,
+			code_challenge: codeChallenge,
+			code_challenge_method: "S256"
+		}));
+	} catch (error) {
+		logger.error("Não foi possível iniciar a autenticação Google");
+		return googleFailure(res, "google_not_configured");
+	}
+};
+
+const googleCallback = async (req, res) => {
+	const cookieState = getCookie(req, GOOGLE_STATE_COOKIE);
+	const codeVerifier = getCookie(req, GOOGLE_VERIFIER_COOKIE);
+	const queryState = typeof req.query.state === "string" ? req.query.state : "";
+	res.clearCookie(GOOGLE_STATE_COOKIE, secureCookieOptions(0));
+	res.clearCookie(GOOGLE_VERIFIER_COOKIE, secureCookieOptions(0));
+
+	const expectedState = Buffer.from(cookieState);
+	const receivedState = Buffer.from(queryState);
+	if (
+		!cookieState ||
+		!codeVerifier ||
+		expectedState.length !== receivedState.length ||
+		!crypto.timingSafeEqual(expectedState, receivedState)
+	) {
+		logger.warn("Estado OAuth Google inválido");
+		return googleFailure(res);
+	}
+
+	try {
+		const { client, clientId } = googleConfig();
+		const code = typeof req.query.code === "string" ? req.query.code : "";
+		if (!code) return googleFailure(res);
+
+		const { tokens } = await client.getToken({ code, codeVerifier });
+		if (!tokens.id_token) return googleFailure(res);
+		const ticket = await client.verifyIdToken({ idToken: tokens.id_token, audience: clientId });
+		const payload = ticket.getPayload();
+		if (
+			!payload?.sub ||
+			(payload.email_verified !== true && payload.email_verified !== "true") ||
+			typeof payload.email !== "string"
+		) {
+			logger.warn("Conta Google sem e-mail verificado");
+			return googleFailure(res);
+		}
+
+		const email = payload.email.trim().toLowerCase();
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+			logger.warn("Conta Google retornou um e-mail inválido");
+			return googleFailure(res);
+		}
+		let user;
+		try {
+			user = await sequelize.transaction(async (transaction) => {
+				let matchedUser = await models.User.findOne({
+					where: { google_subject: payload.sub },
+					transaction,
+					lock: transaction.LOCK.UPDATE
+				});
+				if (matchedUser) return matchedUser;
+
+				matchedUser = await models.User.findOne({
+					where: { email },
+					transaction,
+					lock: transaction.LOCK.UPDATE
+				});
+				if (matchedUser) {
+					if (matchedUser.google_subject) return null;
+					await matchedUser.update({ google_subject: payload.sub }, { transaction });
+					return matchedUser;
+				}
+
+				return models.User.create({
+					name_user: (payload.name || email.split("@")[0]).trim().slice(0, 120),
+					email,
+					google_subject: payload.sub,
+					password_hash: await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12)
+				}, { transaction });
+			});
+		} catch (error) {
+			if (error.name !== "SequelizeUniqueConstraintError") throw error;
+			user = await models.User.findOne({ where: { google_subject: payload.sub } });
+		}
+		if (!user) {
+			logger.warn("Conta já vinculada a outra identidade Google");
+			return googleFailure(res);
+		}
+
+		await models.GoogleAuthCode.destroy({ where: { expires_at: { [Op.lte]: new Date() } } });
+		const loginCode = crypto.randomBytes(32).toString("base64url");
+		await models.GoogleAuthCode.create({
+			id_user: Number(user.id_user),
+			token_hash: hashToken(loginCode),
+			expires_at: new Date(Date.now() + GOOGLE_CODE_MAX_AGE)
+		});
+		const callbackUrl = new URL(getFrontendCallbackUrl());
+		callbackUrl.hash = new URLSearchParams({ code: loginCode }).toString();
+		return res.redirect(302, callbackUrl.toString());
+	} catch (error) {
+		logger.error("Falha ao validar a autenticação Google");
+		return googleFailure(res);
+	}
+};
+
+const googleExchange = async (req, res) => {
+	const code = typeof req.body?.code === "string" ? req.body.code : "";
+	if (!/^[A-Za-z0-9_-]{43}$/.test(code)) {
+		return res.status(401).json({ message: "Código de autenticação inválido ou expirado." });
+	}
+
+	try {
+		const user = await sequelize.transaction(async (transaction) => {
+			const authCode = await models.GoogleAuthCode.findOne({
+				where: {
+					token_hash: hashToken(code),
+					expires_at: { [Op.gt]: new Date() }
+				},
+				transaction,
+				lock: transaction.LOCK.UPDATE
+			});
+			if (!authCode) return null;
+
+			await authCode.destroy({ transaction });
+			return models.User.findByPk(authCode.id_user, { transaction });
+		});
+		if (!user) {
+			return res.status(401).json({ message: "Código de autenticação inválido ou expirado." });
+		}
+		return authResponse(res, 200, user);
+	} catch (error) {
+		logger.error("Falha ao concluir a autenticação Google");
+		return res.status(500).json({ message: "Não foi possível iniciar a sessão." });
+	}
+};
+
+module.exports = { register, login, refresh, logout, me, googleStart, googleCallback, googleExchange };

@@ -15,7 +15,7 @@ app.use((req, res, next) => {
 		const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
 		const details = {
 			method: req.method,
-			path: req.originalUrl,
+			path: req.path,
 			statusCode: res.statusCode,
 			durationMs: Number(durationMs.toFixed(2))
 		};
