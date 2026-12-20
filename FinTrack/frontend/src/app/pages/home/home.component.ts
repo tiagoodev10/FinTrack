@@ -175,7 +175,7 @@ export class HomeComponent {
         }
         this.searchProducts = result.products;
         if (result.products.length && result.warnings.length) {
-          this.searchApiWarning = 'Ofertas carregadas; a pesquisa complementar do Google está indisponível.';
+          this.searchApiWarning = 'Ofertas carregadas, mas algumas fontes complementares estão indisponíveis.';
         }
         if (result.products.length) {
           this.productName = result.query;

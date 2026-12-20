@@ -304,6 +304,15 @@
     font-size: 10px;
   }
 
+  .best-offer-actions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .best-offer-actions .best-offer-button {
+    grid-column: auto;
+  }
+
   .offers-heading {
     margin-top: 23px;
   }

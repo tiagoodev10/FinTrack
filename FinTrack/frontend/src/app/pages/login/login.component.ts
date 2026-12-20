@@ -9,7 +9,10 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css',
+  styleUrls: [
+    './login.component.css',
+    './login-responsive.css',
+  ],
 })
 export class LoginComponent implements OnInit {
   name = '';

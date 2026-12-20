@@ -65,7 +65,7 @@
 
 .auth-card {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 12px);
   width: min(390px, calc(100% - 96px));
   transform: translateY(-50%);
   opacity: 1;
@@ -459,43 +459,3 @@
 
 @keyframes brand-scroll { to { transform: translateX(-50%); } }
 
-@media (max-width: 860px) {
-  .auth-page { padding: 20px; }
-  .auth-shell { min-height: 640px; }
-  .auth-card { width: calc(100% - 64px); }
-  .auth-brand { left: 24px; }
-  .demo-scene { inset: 50px 30px; }
-}
-
-@media (max-width: 680px) {
-  .auth-page { min-height: 100dvh; align-content: center; gap: 14px; padding: 12px; }
-  .auth-shell { width: 100%; height: min(720px, calc(100dvh - 98px)); min-height: 600px; border-radius: 18px; }
-  .auth-form-side,
-  .auth-demo { width: 100%; }
-  .auth-demo { right: auto; left: 100%; }
-  .auth-card { width: calc(100% - 48px); }
-  .auth-brand { top: 22px; left: 24px; }
-  .demo-scene { inset: 74px 24px 34px; }
-  .demo-copy h2 { font-size: clamp(34px, 10vw, 48px); }
-  .demo-visual { align-self: center; }
-  .demo-benefits { align-self: center; width: min(390px, 100%); }
-  .brand-carousel { margin-top: 12px; }
-}
-
-@media (max-width: 380px) {
-  .auth-shell { min-height: 640px; }
-  .auth-card { width: calc(100% - 36px); }
-  .auth-card h1 { font-size: 31px; }
-  .auth-form { gap: 13px; }
-  .field input { height: 46px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-form-side,
-  .auth-demo,
-  .auth-card,
-  .demo-scene,
-  .auth-submit,
-  .brand-track,
-  .brand-track span { transition: none; animation: none; }
-}

@@ -1,0 +1,166 @@
+@media (max-width: 860px) {
+  .auth-page {
+    padding: 20px;
+  }
+
+  .auth-shell {
+    min-height: 640px;
+  }
+
+  .auth-card {
+    width: calc(100% - 64px);
+  }
+
+  .auth-brand {
+    left: 24px;
+  }
+
+  .demo-scene {
+    inset: 50px 30px;
+  }
+}
+
+@media (max-width: 680px) {
+  .auth-page {
+    min-height: 100dvh;
+    align-content: start;
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .auth-shell {
+    width: 100%;
+    height: auto;
+    min-height: min(680px, calc(100dvh - 86px));
+    border-radius: 18px;
+  }
+
+  .auth-form-side,
+  .auth-demo {
+    width: 100%;
+  }
+
+  .auth-form-side {
+    position: relative;
+    min-height: inherit;
+    align-items: start;
+    padding: 86px 24px 28px;
+  }
+
+  .auth-shell.register-mode .auth-form-side,
+  .auth-shell.register-mode .auth-demo {
+    transform: none;
+  }
+
+  .auth-demo {
+    display: none;
+  }
+
+  .auth-brand {
+    top: 20px;
+    left: 24px;
+  }
+
+  .auth-card,
+  .auth-card.is-hidden {
+    position: relative;
+    top: auto;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    transform: none;
+  }
+
+  .auth-card.is-hidden {
+    display: none;
+  }
+
+  .auth-card h1 {
+    font-size: clamp(30px, 9vw, 38px);
+  }
+
+  .auth-copy {
+    margin: 10px 0 20px;
+  }
+
+  .auth-form {
+    gap: 14px;
+  }
+
+  .field input,
+  .auth-submit {
+    min-height: 48px;
+  }
+
+  .password-field button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .remember {
+    min-height: 44px;
+  }
+
+  .auth-switch button {
+    min-height: 44px;
+  }
+
+  .brand-carousel {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-page {
+    padding: 8px;
+  }
+
+  .auth-shell {
+    min-height: 620px;
+  }
+
+  .auth-form-side {
+    min-height: 620px;
+    padding-inline: 18px;
+  }
+
+  .auth-brand {
+    left: 18px;
+  }
+
+  .auth-card h1 {
+    font-size: 30px;
+  }
+
+  .auth-form {
+    gap: 12px;
+  }
+
+  .field input {
+    height: 46px;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 681px) {
+  .auth-page {
+    align-content: start;
+  }
+
+  .auth-shell {
+    height: 620px;
+    min-height: 620px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-side,
+  .auth-demo,
+  .auth-card,
+  .demo-scene,
+  .auth-submit,
+  .brand-track,
+  .brand-track span {
+    transition: none;
+    animation: none;
+  }
+}

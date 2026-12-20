@@ -12,6 +12,7 @@ export interface SearchProduct {
   isInternational: boolean;
   store: string | null;
   url: string | null;
+  storeUrl: string | null;
   imageUrl: string | null;
   rating: number | null;
   reviews: number | null;
