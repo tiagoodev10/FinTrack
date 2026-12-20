@@ -6,7 +6,7 @@
 
     <nav class="desktop-nav dock-nav" aria-label="Navegação principal">
       <a href="#comparacao">Comparar preços</a>
-      <a href="#como-funciona">Como funciona</a>
+      <a href="#como-funciona" (click)="scrollToHowItWorks($event)">Como funciona</a>
     </nav>
 
     <button
@@ -124,24 +124,42 @@
       <div class="hero-bottom-line" aria-hidden="true"></div>
     </section>
 
-    <section class="benefits" aria-label="Benefícios">
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 17 9 12l3 3 7-8m-6 0h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span><strong>Melhor preço primeiro</strong><small>Encontre a oferta que vale mais</small></span>
+    <section class="category-section" aria-labelledby="category-title">
+      <div class="category-heading">
+        <div>
+          <div class="section-kicker"><span></span> EXPLORE E COMPARE</div>
+          <h2 id="category-title">Encontre o que você procura</h2>
+        </div>
+        <p>Do dia a dia às novidades, compare ofertas por categoria.</p>
       </div>
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16v13H4zM8 7V5h8v2m-8 5h8m-8 4h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span><strong>Lojas em um só lugar</strong><small>Compare sem abrir várias abas</small></span>
-      </div>
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m6-14c0-1.7-2.7-3-6-3S6 5.3 6 7s2.7 3 6 3 6 1.3 6 3-2.7 4-6 4-6-1.3-6-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        </span>
-        <span><strong>Economia sem esforço</strong><small>Escolhas melhores começam aqui</small></span>
+      <div class="category-carousel" aria-label="Categorias de produtos. Selecione uma para pesquisar.">
+        <div class="category-track">
+          <div class="category-group">
+            @for (category of productCategories; track category.name) {
+              <button
+                class="category-card"
+                type="button"
+                [style.background-image]="'linear-gradient(180deg, rgba(9, 17, 12, .08) 5%, rgba(9, 17, 12, .82) 100%), url(' + category.image + ')'"
+                [attr.aria-label]="'Pesquisar ' + category.query"
+                (click)="searchFor(category.query)"
+              >
+                <span>{{ category.name }}</span>
+                <small>Explorar <span aria-hidden="true">→</span></small>
+              </button>
+            }
+          </div>
+          <div class="category-group" aria-hidden="true">
+            @for (category of productCategories; track category.name) {
+              <div
+                class="category-card"
+                [style.background-image]="'linear-gradient(180deg, rgba(9, 17, 12, .08) 5%, rgba(9, 17, 12, .82) 100%), url(' + category.image + ')'"
+              >
+                <span>{{ category.name }}</span>
+                <small>Explorar <span aria-hidden="true">→</span></small>
+              </div>
+            }
+          </div>
+        </div>
       </div>
     </section>
 

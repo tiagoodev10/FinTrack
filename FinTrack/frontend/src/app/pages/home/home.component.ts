@@ -7,6 +7,12 @@ import { AuthService, AuthUser } from '../../services/auth.service';
 
 type Theme = 'dark' | 'light';
 
+interface ProductCategory {
+  name: string;
+  query: string;
+  image: string;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -16,6 +22,68 @@ type Theme = 'dark' | 'light';
   `],
 })
 export class HomeComponent {
+  readonly productCategories: ProductCategory[] = [
+    {
+      name: 'Tênis',
+      query: 'tênis',
+      image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Roupas',
+      query: 'roupas',
+      image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Alimentos',
+      query: 'alimentos',
+      image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Tecnologia',
+      query: 'tecnologia',
+      image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Casa',
+      query: 'produtos para casa',
+      image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Beleza',
+      query: 'produtos de beleza',
+      image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Esportes',
+      query: 'artigos esportivos',
+      image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Bolsas',
+      query: 'bolsas e mochilas',
+      image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Brinquedos',
+      query: 'brinquedos',
+      image: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Pet shop',
+      query: 'produtos para pets',
+      image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Automotivo',
+      query: 'acessórios automotivos',
+      image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      name: 'Livros',
+      query: 'livros',
+      image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=640&q=80',
+    },
+  ];
   query = '';
   productName = '';
   theme: Theme = 'dark';
@@ -58,6 +126,14 @@ export class HomeComponent {
         this.changeDetector.markForCheck();
         void this.router.navigateByUrl('/');
       },
+    });
+  }
+
+  scrollToHowItWorks(event: MouseEvent): void {
+    event.preventDefault();
+    document.getElementById('como-funciona')?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
     });
   }
 

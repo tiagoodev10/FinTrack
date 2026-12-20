@@ -696,53 +696,126 @@ html[data-theme="light"] .brand-copy strong {
   background: rgba(255,255,255,.2);
 }
 
-.benefits {
-  min-height: 94px;
+.category-section {
+  overflow: hidden;
+  padding: 34px 0 42px;
+  background: #101712;
+}
+
+.category-heading {
+  width: min(100% - 64px, 1040px);
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(25px, 7vw, 90px);
-  padding: 16px 32px;
-  border-bottom: 1px solid #e9eee9;
-  background: #fff;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto 19px;
 }
 
-.benefit-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.category-heading .section-kicker {
+  margin-bottom: 7px;
 }
 
-.benefit-icon {
-  width: 37px;
-  height: 37px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid #e7f0e9;
-  border-radius: 10px;
-  background: #f0f7f1;
-  color: var(--green);
+.category-heading h2 {
+  margin: 0;
+  color: #edf4ee;
+  font-size: 22px;
+  font-weight: 710;
+  letter-spacing: -.7px;
 }
 
-.benefit-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.benefit-item > span:last-child {
-  display: grid;
-  gap: 3px;
-}
-
-.benefit-item strong {
+.category-heading > p {
+  margin: 0 0 2px;
+  color: #98a59b;
   font-size: 11px;
-  font-weight: 690;
 }
 
-.benefit-item small {
-  color: #849087;
+.category-carousel {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.category-track {
+  width: max-content;
+  display: flex;
+  animation: category-marquee 72s linear infinite;
+}
+
+.category-group {
+  display: flex;
+  gap: 14px;
+  padding-right: 14px;
+}
+
+.category-carousel:hover .category-track,
+.category-carousel:focus-within .category-track {
+  animation-play-state: paused;
+}
+
+.category-card {
+  width: 164px;
+  height: 150px;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 15px;
+  border: 1px solid rgba(226, 242, 228, .14);
+  border-radius: 13px;
+  background-color: #24352a;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+  color: #fff;
+  text-align: left;
+}
+
+button.category-card {
+  cursor: pointer;
+  transition: border-color .18s ease, transform .18s ease;
+}
+
+button.category-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(183, 241, 194, .75);
+}
+
+.category-card > span {
+  font-size: 16px;
+  font-weight: 720;
+  letter-spacing: -.25px;
+  text-shadow: 0 1px 9px rgba(0, 0, 0, .25);
+}
+
+.category-card small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, .82);
   font-size: 10px;
+  font-weight: 600;
+}
+
+@keyframes category-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-track {
+    animation: none;
+  }
+
+  .category-carousel {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .category-carousel::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .comparison-section {
@@ -1481,25 +1554,6 @@ body {
   background: rgba(154, 223, 168, .1);
 }
 
-.benefits {
-  border-color: #28332c;
-  background: #151d17;
-}
-
-.benefit-icon {
-  border-color: #304337;
-  background: #1c2a20;
-  color: #8fdfa2;
-}
-
-.benefit-item strong {
-  color: #e4ede5;
-}
-
-.benefit-item small {
-  color: #94a197;
-}
-
 .comparison-section {
   color: #edf4ee;
 }
@@ -1915,23 +1969,16 @@ html[data-theme="light"] .preview-check {
   color: #267744;
 }
 
-html[data-theme="light"] .benefits {
-  border-color: #e4eae4;
-  background: #fff;
+html[data-theme="light"] .category-section {
+  background: #f7faf7;
 }
 
-html[data-theme="light"] .benefit-icon {
-  border-color: #e7f0e9;
-  background: #f0f7f1;
-  color: #15915c;
+html[data-theme="light"] .category-heading h2 {
+  color: #25352a;
 }
 
-html[data-theme="light"] .benefit-item strong {
-  color: #26372b;
-}
-
-html[data-theme="light"] .benefit-item small {
-  color: #849087;
+html[data-theme="light"] .category-heading > p {
+  color: #758279;
 }
 
 html[data-theme="light"] .comparison-section {
