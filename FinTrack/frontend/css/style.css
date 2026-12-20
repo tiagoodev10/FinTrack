@@ -662,6 +662,15 @@ html[data-theme="light"] .brand-copy strong {
   white-space: nowrap;
 }
 
+.store-home-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.store-home-link:hover {
+  text-decoration: underline;
+}
+
 .preview-foot small {
   font-size: 8px;
 }
@@ -977,6 +986,17 @@ html[data-theme="light"] .brand-copy strong {
 
 .best-offer-button {
   min-height: 42px;
+}
+
+.best-offer-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.store-home-button {
+  border: 1px solid #d5e5d9;
+  background: transparent;
+  color: #246340;
 }
 
 .offers-heading {
@@ -1568,6 +1588,12 @@ body {
 
 .offer-button:hover {
   background: #b7f1c2;
+}
+
+.store-home-button {
+  border-color: #3c6347;
+  background: transparent;
+  color: #a0e8ad;
 }
 
 .offers-heading p {
@@ -2315,6 +2341,7 @@ html[data-theme="light"] .toast {
 .modal-price { color: #a7e4b5; font-size: 32px; }
 .modal-meta { margin: 0; color: #9fb0a4; font-size: 12px; }
 .modal-link { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; border-radius: 9px; background: #73c58c; color: #102217; font-size: 12px; font-weight: 850; }
+.store-home-modal-link { border: 1px solid rgba(115,197,140,.45); background: transparent; color: #b7e7c4; }
 .modal-comparison { display: grid; gap: 10px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
 .modal-comparison h3 { margin: 0; color: #c9d6ce; font-size: 13px; }
 .modal-chart { min-width: 0; display: flex; align-items: end; gap: 8px; overflow-x: auto; padding: 8px 2px 6px; border-bottom: 1px solid rgba(255,255,255,.1); }

@@ -73,7 +73,110 @@ const formatBrlPrice = (value) => new Intl.NumberFormat("pt-BR", {
 	currency: "BRL"
 }).format(value);
 
-const normalizeProduct = (item, usdToBrlRate) => {
+/**
+ * Gera uma chave simples para comparar nomes de lojas entre Google Shopping e
+ * a resposta de lojas da página imersiva, ignorando diferenças de formatação.
+ */
+const normalizeStoreName = (storeName) => (
+	typeof storeName === "string"
+		? storeName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "")
+		: ""
+);
+
+/**
+ * Aceita apenas URLs HTTP(S) de vendedores e rejeita endereços do Google ou
+ * da SerpAPI, que são páginas intermediárias e não links oficiais da loja.
+ * Retorna null quando a URL não pode ser usada como destino direto.
+ */
+const getMerchantUrl = (value) => {
+	if (typeof value !== "string") return null;
+
+	try {
+		const url = new URL(value);
+		const hostname = url.hostname.toLowerCase();
+		const isGoogleHost = /(^|\.)google[a-z0-9-]*\.[a-z]{2,}(?:\.[a-z]{2,})?$/.test(hostname);
+		const isSerpApiHost = hostname === "serpapi.com" || hostname.endsWith(".serpapi.com");
+		return ["http:", "https:"].includes(url.protocol) && !isGoogleHost && !isSerpApiHost
+			? url.toString()
+			: null;
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Obtém o token usado pela API google_immersive_product. A resposta do
+ * Google Shopping pode fornecer o token diretamente ou dentro de uma URL
+ * pronta da SerpAPI.
+ */
+const getImmersivePageToken = (item) => {
+	if (typeof item.immersive_product_page_token === "string" && item.immersive_product_page_token.trim()) {
+		return item.immersive_product_page_token.trim();
+	}
+
+	if (typeof item.serpapi_immersive_product_api !== "string") return null;
+
+	try {
+		return new URL(item.serpapi_immersive_product_api).searchParams.get("page_token");
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Busca as ofertas da página imersiva e retorna o link direto da loja que
+ * corresponde ao campo `source` do resultado do Shopping. Sem token, loja
+ * correspondente ou URL externa válida, retorna null.
+ */
+const findStoreProductUrl = async (item, { country, language, signal }) => {
+	const pageToken = getImmersivePageToken(item);
+	const storeName = normalizeStoreName(item.source);
+	if (!pageToken || !storeName) return null;
+
+	const data = await searchSerpApi("", {
+		engine: "google_immersive_product",
+		pageToken,
+		country,
+		language,
+		signal
+	});
+	const stores = Array.isArray(data.product_results?.stores) ? data.product_results.stores : [];
+	const matchedStore = stores.find((store) => normalizeStoreName(store.name) === storeName);
+	return getMerchantUrl(matchedStore?.link);
+};
+
+/**
+ * Deriva a página inicial da loja a partir do link direto do produto já
+ * validado. O link completo do produto continua sendo mantido separadamente.
+ */
+const getStoreHomepageUrl = (productUrl) => {
+	if (!productUrl) return null;
+	return new URL(productUrl).origin;
+};
+
+/**
+ * Executa o enriquecimento de vários resultados com um limite de operações
+ * simultâneas. Os resultados permanecem na mesma posição dos itens de entrada.
+ */
+const mapWithConcurrency = async (items, concurrency, callback) => {
+	const results = new Array(items.length);
+	let nextIndex = 0;
+	const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+		while (nextIndex < items.length) {
+			const index = nextIndex++;
+			results[index] = await callback(items[index]);
+		}
+	});
+	await Promise.all(workers);
+	return results;
+};
+
+/**
+ * Converte um item do Google Shopping para o formato da API da aplicação.
+ * `productUrl` e `storeUrl` são recebidos já validados para não expor links
+ * intermediários do Google como destino de compra.
+ */
+const normalizeProduct = (item, usdToBrlRate, productUrl, storeUrl) => {
 	const { priceValue, isUsd, isInternational } = getProductPrice(item);
 	const convertedPrice = isUsd && priceValue !== null ? priceValue * usdToBrlRate : priceValue;
 
@@ -85,7 +188,8 @@ const normalizeProduct = (item, usdToBrlRate) => {
 		currency: "BRL",
 		isInternational,
 		store: item.source ?? null,
-		url: item.product_link ?? item.link ?? null,
+		url: productUrl,
+		storeUrl,
 		imageUrl: item.thumbnail ?? null,
 		rating: item.rating ?? null,
 		reviews: item.reviews ?? null,
@@ -100,6 +204,11 @@ const normalizeWebResult = (item) => ({
 	domain: item.displayLink ?? null
 });
 
+/**
+ * Pesquisa produtos no Google Shopping e resultados web em paralelo, depois
+ * enriquece cada oferta com o link do vendedor. Falhas ao buscar um link de
+ * loja geram um aviso, mas não descartam o restante dos resultados.
+ */
 const searchGoogleProducts = async (
 	query,
 	{ start = 0, country = "br", language = "pt", signal } = {}
@@ -146,10 +255,30 @@ const searchGoogleProducts = async (
 	const webResults = Array.isArray(webData.items) ? webData.items : [];
 	const hasUsdPrices = shoppingResults.some((item) => getProductPrice(item).isUsd);
 	const usdToBrlRate = hasUsdPrices ? await getUsdToBrlRate() : 1;
+	const storeUrlResults = await mapWithConcurrency(shoppingResults, 4, async (item) => {
+		try {
+			return { storeProductUrl: await findStoreProductUrl(item, { country, language, signal }) };
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			return {
+				storeProductUrl: null,
+				warning: {
+					source: "store_links",
+					message: `Não foi possível buscar o link da loja para "${item.title ?? "produto"}": ${message}`
+				}
+			};
+		}
+	});
+	warnings.push(...storeUrlResults.flatMap((result) => result.warning ? [result.warning] : []));
 
 	return {
 		query: normalizedQuery,
-		products: shoppingResults.map((item) => normalizeProduct(item, usdToBrlRate)),
+		products: shoppingResults.map((item, index) => {
+			const storeProductUrl = storeUrlResults[index].storeProductUrl;
+			// Prefere o link do vendedor; só recorre ao link do Shopping se também for direto.
+			const productUrl = storeProductUrl ?? getMerchantUrl(item.product_link ?? item.link);
+			return normalizeProduct(item, usdToBrlRate, productUrl, getStoreHomepageUrl(productUrl));
+		}),
 		webResults: webResults.map(normalizeWebResult),
 		warnings,
 		pagination: {

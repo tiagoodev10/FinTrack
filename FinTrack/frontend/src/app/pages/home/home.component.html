@@ -75,7 +75,6 @@
           </div>
           <div class="preview-product">
             <img class="preview-product-image" [src]="best.imageUrl || ''" [alt]="best.title" [hidden]="!best.imageUrl" (error)="showImageFallback($event)">
-            <span class="preview-product-icon" [hidden]="!!best.imageUrl" aria-hidden="true">🛍️</span>
             <span><strong>{{ best.title }}</strong><small>{{ best.store || 'Loja não informada' }}</small></span>
           </div>
           <div class="preview-price">
@@ -101,7 +100,14 @@
           </div>
           <div class="preview-foot">
             <span class="preview-store-mark">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
-            <span><strong>{{ best.store || 'Loja não informada' }}</strong><small>Menor preço encontrado</small></span>
+            <span>
+              @if (best.storeUrl) {
+                <a class="store-home-link" [href]="best.storeUrl" [attr.aria-label]="'Acessar loja oficial: ' + (best.store || 'Loja')" title="Acessar loja oficial" target="_blank" rel="noopener noreferrer"><strong>{{ best.store || 'Loja não informada' }}</strong></a>
+              } @else {
+                <strong>{{ best.store || 'Loja não informada' }}</strong>
+              }
+              <small>Menor preço encontrado</small>
+            </span>
             <span class="preview-check" aria-hidden="true">✓</span>
           </div>
           } @else {
@@ -174,7 +180,11 @@
                 <h3>{{ best.title }}</h3>
                 <p class="best-store-line">
                   <span class="store-logo" aria-hidden="true">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
-                  <span>{{ best.store || 'Loja não informada' }}</span>
+                  @if (best.storeUrl) {
+                    <a class="store-home-link" [href]="best.storeUrl" [attr.aria-label]="'Acessar loja oficial: ' + (best.store || 'Loja')" title="Acessar loja oficial" target="_blank" rel="noopener noreferrer">{{ best.store || 'Loja não informada' }}</a>
+                  } @else {
+                    <span>{{ best.store || 'Loja não informada' }}</span>
+                  }
                 </p>
               </div>
             </div>
@@ -183,9 +193,14 @@
               <strong>{{ displayPrice(best) }}</strong>
               <small>Consulte a loja para confirmar disponibilidade</small>
             </div>
-            @if (best.url) {
-              <div>
-                <a class="offer-button best-offer-button" [href]="best.url" target="_blank" rel="noopener noreferrer">Ver oferta <span aria-hidden="true">↗</span></a>
+            @if (best.url || best.storeUrl) {
+              <div class="best-offer-actions">
+                @if (best.url) {
+                  <a class="offer-button best-offer-button" [href]="best.url" target="_blank" rel="noopener noreferrer">Ver produto <span aria-hidden="true">↗</span></a>
+                }
+                @if (best.storeUrl) {
+                  <a class="offer-button best-offer-button store-home-button" [href]="best.storeUrl" target="_blank" rel="noopener noreferrer">Loja oficial <span aria-hidden="true">↗</span></a>
+                }
               </div>
             }
           </article>
@@ -222,7 +237,11 @@
                       }
                       <div class="store-identity">
                         <span class="store-logo" aria-hidden="true">{{ (offer.store || 'L').slice(0, 1).toUpperCase() }}</span>
-                        <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>
+                        @if (offer.storeUrl) {
+                          <a class="offer-store store-home-link" [href]="offer.storeUrl" [attr.aria-label]="'Acessar loja oficial: ' + (offer.store || 'Loja')" title="Acessar loja oficial" target="_blank" rel="noopener noreferrer">{{ offer.store || 'Loja não informada' }}</a>
+                        } @else {
+                          <strong class="offer-store">{{ offer.store || 'Loja não informada' }}</strong>
+                        }
                       </div>
                       <span class="offer-product-name">{{ offer.title }}</span>
                       @if (offer.rating !== null || offer.reviews !== null) {
@@ -287,6 +306,7 @@
             <strong class="modal-price">{{ displayPrice(offer) }}</strong>
             @if (offer.delivery) { <p class="modal-meta">{{ offer.delivery }}</p> }
             @if (offer.url) { <a class="modal-link" [href]="offer.url" target="_blank" rel="noopener noreferrer">Acessar oferta <span aria-hidden="true">↗</span></a> }
+            @if (offer.storeUrl) { <a class="modal-link store-home-modal-link" [href]="offer.storeUrl" target="_blank" rel="noopener noreferrer">Acessar loja oficial <span aria-hidden="true">↗</span></a> }
             @if (comparisonOffers.length) {
               <div class="modal-comparison">
                 <h3>Ofertas encontradas</h3>

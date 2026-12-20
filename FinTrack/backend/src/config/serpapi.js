@@ -1,12 +1,18 @@
 const SERP_API_URL = "https://serpapi.com/search.json";
 
+/**
+ * Consulta a SerpAPI usando uma busca normal (q/start) ou um token de página
+ * imersiva (page_token). Retorna o JSON do mecanismo solicitado e propaga
+ * erros HTTP ou erros reportados pela própria SerpAPI.
+ */
 const searchSerpApi = async (
 	query,
-	{ engine = "google_shopping", start = 0, country, language, signal } = {}
+	{ engine = "google_shopping", start = 0, country, language, pageToken, signal } = {}
 ) => {
 	const normalizedQuery = typeof query === "string" ? query.trim() : "";
+	const normalizedPageToken = typeof pageToken === "string" ? pageToken.trim() : "";
 
-	if (!normalizedQuery) {
+	if (!normalizedQuery && !normalizedPageToken) {
 		throw new Error("A consulta de pesquisa não pode estar vazia.");
 	}
 
@@ -26,13 +32,19 @@ const searchSerpApi = async (
 
 	const params = new URLSearchParams({
 		engine: engine.trim(),
-		q: normalizedQuery,
-		api_key: apiKey,
-		start: String(start)
+		api_key: apiKey
 	});
 
-	if (country) params.set("gl", country);
-	if (language) params.set("hl", language);
+	// A página imersiva já identifica a busca pelo token; q, start, gl e hl não se aplicam.
+	if (normalizedPageToken) {
+		params.set("page_token", normalizedPageToken);
+	} else {
+		params.set("q", normalizedQuery);
+		params.set("start", String(start));
+	}
+
+	if (country && !normalizedPageToken) params.set("gl", country);
+	if (language && !normalizedPageToken) params.set("hl", language);
 
 	const response = await fetch(`${SERP_API_URL}?${params}`, { signal });
 	const data = await response.json();

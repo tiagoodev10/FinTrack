@@ -1,4 +1,4 @@
-const { searchSerpApiWeb } = require("../src/config/serpapi");
+const { searchSerpApi, searchSerpApiWeb } = require("../src/config/serpapi");
 
 const originalFetch = global.fetch;
 const originalSerpApiKey = process.env.SERP_API_KEY;
@@ -20,6 +20,25 @@ describe("SerpAPI web search adapter", () => {
 	afterAll(() => {
 		global.fetch = originalFetch;
 		restoreEnvironmentValue("SERP_API_KEY", originalSerpApiKey);
+	});
+
+	it("uses an immersive product page token without sending a query", async () => {
+		global.fetch.mockResolvedValue({
+			ok: true,
+			status: 200,
+			statusText: "OK",
+			json: jest.fn().mockResolvedValue({ product_results: { stores: [] } })
+		});
+
+		await searchSerpApi("", {
+			engine: "google_immersive_product",
+			pageToken: "immersive-token"
+		});
+
+		const requestUrl = new URL(global.fetch.mock.calls[0][0]);
+		expect(requestUrl.searchParams.get("engine")).toBe("google_immersive_product");
+		expect(requestUrl.searchParams.get("page_token")).toBe("immersive-token");
+		expect(requestUrl.searchParams.has("q")).toBe(false);
 	});
 
 	it("calls the Google engine and maps organic results to the Google client format", async () => {

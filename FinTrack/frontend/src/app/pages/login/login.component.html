@@ -9,10 +9,10 @@
         <p class="auth-kicker">BEM-VINDO DE VOLTA</p>
         <h1 id="login-title">Entre na sua conta</h1>
         <p class="auth-copy">Acompanhe produtos e encontre o melhor preço.</p>
-        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="isRegister ? '' : null">
+        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="isRegister ? '' : null" aria-labelledby="login-title">
           <div class="field">
             <label for="login-email">E-mail <span aria-hidden="true">*</span></label>
-            <input id="login-email" name="loginEmail" type="email" [(ngModel)]="email" autocomplete="email" required>
+            <input id="login-email" name="loginEmail" type="email" [(ngModel)]="email" autocomplete="email" inputmode="email" required>
           </div>
           <div class="field">
             <label for="login-password">Senha <span aria-hidden="true">*</span></label>
@@ -24,7 +24,7 @@
             </div>
           </div>
           <label class="remember"><input type="checkbox" name="remember" [(ngModel)]="remember"> Manter conectado</label>
-          @if (error && !isRegister) { <p class="auth-error" role="alert">{{ error }}</p> }
+          @if (error && !isRegister) { <p class="auth-error" role="alert" aria-live="polite">{{ error }}</p> }
           <button class="auth-submit" type="submit" [disabled]="loading">{{ loading && !isRegister ? 'Entrando...' : 'Entrar' }}</button>
         </form>
         <p class="auth-divider"><small>ou continue com</small></p>
@@ -39,21 +39,21 @@
         <p class="auth-kicker">COMECE A ECONOMIZAR</p>
         <h1 id="register-title">Crie sua conta</h1>
         <p class="auth-copy">Leva menos de um minuto.</p>
-        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="!isRegister ? '' : null">
+        <form (ngSubmit)="submit()" class="auth-form" [attr.inert]="!isRegister ? '' : null" aria-labelledby="register-title">
           <div class="field">
             <label for="register-name">Nome <span aria-hidden="true">*</span></label>
             <input id="register-name" name="registerName" type="text" [(ngModel)]="name" autocomplete="name" required>
           </div>
           <div class="field">
             <label for="register-email">E-mail <span aria-hidden="true">*</span></label>
-            <input id="register-email" name="registerEmail" type="email" [(ngModel)]="email" autocomplete="email" required>
+            <input id="register-email" name="registerEmail" type="email" [(ngModel)]="email" autocomplete="email" inputmode="email" required>
           </div>
           <div class="field">
             <label for="register-password">Senha <span aria-hidden="true">*</span></label>
             <input id="register-password" name="registerPassword" type="password" [(ngModel)]="password" autocomplete="new-password" minlength="8" required aria-describedby="password-guidance">
             <small id="password-guidance" class="password-tip">Use pelo menos 8 caracteres.</small>
           </div>
-          @if (error && isRegister) { <p class="auth-error" role="alert">{{ error }}</p> }
+          @if (error && isRegister) { <p class="auth-error" role="alert" aria-live="polite">{{ error }}</p> }
           <button class="auth-submit" type="submit" [disabled]="loading">{{ loading && isRegister ? 'Criando conta...' : 'Criar conta' }}</button>
         </form>
         <p class="auth-divider"><small>ou continue com</small></p>

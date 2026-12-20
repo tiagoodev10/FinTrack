@@ -89,4 +89,109 @@ describe("Google Shopping currency normalization", () => {
 		}));
 		expect(global.fetch).toHaveBeenCalledTimes(1);
 	});
+
+	it("replaces a Google product link with the matched retailer product and homepage links", async () => {
+		searchSerpApi.mockResolvedValueOnce({
+			shopping_results: [{
+				product_id: "book",
+				title: "Livro",
+				source: "Sebo Exemplo",
+				price: "R$ 30,00",
+				extracted_price: 30,
+				product_link: "https://www.google.com/search?ibp=oshop",
+				immersive_product_page_token: "book-token"
+			}]
+		});
+		searchSerpApi.mockResolvedValueOnce({
+			product_results: {
+				stores: [{
+					name: "Sebo Exemplo",
+					link: "https://www.sebo.example/produtos/livro"
+				}]
+			}
+		});
+
+		const result = await searchGoogleProducts("livro");
+
+		expect(result.products[0]).toEqual(expect.objectContaining({
+			url: "https://www.sebo.example/produtos/livro",
+			storeUrl: "https://www.sebo.example"
+		}));
+		expect(searchSerpApi).toHaveBeenLastCalledWith("", expect.objectContaining({
+			engine: "google_immersive_product",
+			pageToken: "book-token"
+		}));
+	});
+
+	it("does not return Google links when no matching seller link is found", async () => {
+		searchSerpApi.mockResolvedValueOnce({
+			shopping_results: [{
+				product_id: "unsafe-link",
+				title: "Produto",
+				source: "Loja desconhecida",
+				product_link: "https://www.google.com/search?ibp=oshop",
+				immersive_product_page_token: "unknown-token"
+			}]
+		});
+		searchSerpApi.mockResolvedValueOnce({
+			product_results: {
+				stores: [{
+					name: "Outra loja",
+					link: "https://outra-loja.example/produto"
+				}]
+			}
+		});
+
+		const result = await searchGoogleProducts("produto");
+
+		expect(result.products[0]).toEqual(expect.objectContaining({
+			url: null,
+			storeUrl: null
+		}));
+	});
+
+	it("preserves direct retailer product links when they are not Google links", async () => {
+		searchSerpApi.mockResolvedValueOnce({
+			shopping_results: [{
+				product_id: "direct-link",
+				title: "Produto",
+				source: "Loja Exemplo",
+				product_link: "https://www.loja.example/produto"
+			}]
+		});
+
+		const result = await searchGoogleProducts("produto");
+
+		expect(result.products[0]).toEqual(expect.objectContaining({
+			url: "https://www.loja.example/produto",
+			storeUrl: "https://www.loja.example"
+		}));
+	});
+
+	it("does not expose a Google URL returned among seller links", async () => {
+		searchSerpApi.mockResolvedValueOnce({
+			shopping_results: [{
+				product_id: "google-seller-link",
+				title: "Produto",
+				source: "Loja Exemplo",
+				product_link: "https://www.google.com/search?ibp=oshop",
+				immersive_product_page_token: "google-link-token"
+			}]
+		});
+		searchSerpApi.mockResolvedValueOnce({
+			product_results: {
+				stores: [{
+					name: "Loja Exemplo",
+					link: "https://www.google.com/url?q=https%3A%2F%2Fwww.loja.example%2Fproduto"
+				}]
+			}
+		});
+
+		const result = await searchGoogleProducts("produto");
+
+		expect(result.products[0]).toEqual(expect.objectContaining({
+			url: null,
+			storeUrl: null
+		}));
+	});
 });
