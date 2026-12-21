@@ -3,22 +3,21 @@
     gap: 30px;
   }
 
+  .hero-preview-shell {
+    width: 250px;
+    height: 176px;
+    flex-basis: 250px;
+  }
+
+  .hero-preview-column {
+    width: 250px;
+    flex-basis: 250px;
+  }
+
   .hero-preview {
     width: 250px;
     flex-basis: 250px;
     padding: 16px;
-  }
-
-  .benefits {
-    gap: 23px;
-  }
-
-  .benefit-item {
-    gap: 8px;
-  }
-
-  .benefit-item small {
-    max-width: 150px;
   }
 
   .best-offer {
@@ -158,46 +157,56 @@
   }
 
   .hero-preview {
-    width: min(100%, 350px);
-    margin: 25px auto 0;
+    width: 100%;
+    margin: 0;
     padding: 16px;
   }
 
-  .benefits {
-    min-height: auto;
-    justify-content: flex-start;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 13px 18px;
-    scrollbar-width: none;
+  .hero-preview-column {
+    width: min(100%, 350px);
+    margin: 25px auto 0;
   }
 
-  .benefits::-webkit-scrollbar {
-    display: none;
+  .hero-preview-shell {
+    width: 100%;
+    height: 176px;
   }
 
-  .benefit-item {
-    min-width: max-content;
-    gap: 8px;
+  .category-section {
+    padding: 28px 0 34px;
   }
 
-  .benefit-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+  .category-heading {
+    width: min(100% - 36px, 540px);
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
   }
 
-  .benefit-icon svg {
-    width: 17px;
-    height: 17px;
+  .category-heading h2 {
+    font-size: 19px;
   }
 
-  .benefit-item strong {
+  .category-heading > p {
     font-size: 10px;
   }
 
-  .benefit-item small {
-    font-size: 9px;
+  .category-group {
+    gap: 10px;
+    padding-right: 10px;
+  }
+
+  .category-card {
+    width: 138px;
+    height: 132px;
+    padding: 12px;
+    border-radius: 11px;
+  }
+
+
+  .category-card > span {
+    font-size: 14px;
   }
 
   .comparison-section {
@@ -472,11 +481,6 @@
     width: min(100%, 330px);
     margin-top: 21px;
     padding: 14px;
-  }
-
-  .benefits {
-    padding-right: 14px;
-    padding-left: 14px;
   }
 
   .best-product {

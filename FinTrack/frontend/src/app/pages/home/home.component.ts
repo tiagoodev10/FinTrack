@@ -4,18 +4,100 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, SearchProduct } from '../../services/api.service';
 import { AuthService, AuthUser } from '../../services/auth.service';
+import { PreviewChartComponent } from '../../components/preview-chart/preview-chart.component';
 
 type Theme = 'dark' | 'light';
+
+interface ProductCategory {
+  id: string;
+  name: string;
+  query: string;
+  image: string;
+}
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PreviewChartComponent],
   templateUrl: './home.component.html',
   styles: [`
   `],
 })
 export class HomeComponent {
+  readonly productCategories: ProductCategory[] = [
+    {
+      id: 'tenis',
+      name: 'Tênis',
+      query: 'tênis',
+      image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'roupas',
+      name: 'Roupas',
+      query: 'roupas',
+      image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'alimentos',
+      name: 'Alimentos',
+      query: 'alimentos',
+      image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'tecnologia',
+      name: 'Tecnologia',
+      query: 'tecnologia',
+      image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'casa',
+      name: 'Casa',
+      query: 'produtos para casa',
+      image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'beleza',
+      name: 'Beleza',
+      query: 'produtos de beleza',
+      image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'esportes',
+      name: 'Esportes',
+      query: 'artigos esportivos',
+      image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'bolsas',
+      name: 'Bolsas',
+      query: 'bolsas e mochilas',
+      image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'brinquedos',
+      name: 'Brinquedos',
+      query: 'brinquedos',
+      image: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'pet_shop',
+      name: 'Pet shop',
+      query: 'produtos para pets',
+      image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'automotivo',
+      name: 'Automotivo',
+      query: 'acessórios automotivos',
+      image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=640&q=80',
+    },
+    {
+      id: 'livros',
+      name: 'Livros',
+      query: 'livros',
+      image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=640&q=80',
+    },
+  ];
   query = '';
   productName = '';
   theme: Theme = 'dark';
@@ -33,6 +115,8 @@ export class HomeComponent {
   filterError = '';
   sortOrder: 'lowest' | 'highest' | 'relevance' = 'lowest';
   selectedOffer: SearchProduct | null = null;
+  flippedCategory: string | null = null;
+  selectedCategory: ProductCategory | null = null;
   filtersOpen = false;
   private modalTrigger: HTMLElement | null = null;
 
@@ -58,6 +142,14 @@ export class HomeComponent {
         this.changeDetector.markForCheck();
         void this.router.navigateByUrl('/');
       },
+    });
+  }
+
+  scrollToHowItWorks(event: MouseEvent): void {
+    event.preventDefault();
+    document.getElementById('como-funciona')?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
     });
   }
 
@@ -168,7 +260,7 @@ export class HomeComponent {
     this.hasSearched = true;
     this.searchLoading = true;
     const requestId = ++this.searchRequestId;
-    this.api.searchProducts(term).subscribe({
+    this.api.searchProducts(term, this.selectedCategory?.query).subscribe({
       next: (result) => {
         if (requestId !== this.searchRequestId) {
           return;
@@ -204,6 +296,33 @@ export class HomeComponent {
   searchFor(term: string): void {
     this.query = term;
     this.searchProduct();
+  }
+
+  selectCategory(category: ProductCategory): void {
+    this.flippedCategory = category.name;
+    this.selectedCategory = category;
+    this.searchRequestId += 1;
+    this.searchLoading = false;
+    this.searchError = false;
+    this.searchApiError = '';
+    this.searchApiWarning = '';
+    this.searchProducts = [];
+    this.hasSearched = false;
+    this.productName = '';
+    this.selectedOffer = null;
+    this.clearFilters();
+  }
+
+  closeHeroPreview(): void {
+    this.flippedCategory = null;
+  }
+
+  clearCategoryFilter(): void {
+    this.selectedCategory = null;
+    this.flippedCategory = null;
+    if (this.hasSearched && this.query.trim()) {
+      this.searchProduct();
+    }
   }
 
   toggleTheme(): void {

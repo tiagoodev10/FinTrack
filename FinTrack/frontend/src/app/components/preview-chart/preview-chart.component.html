@@ -1,0 +1,22 @@
+<div
+  class="preview-chart"
+  role="group"
+  [attr.aria-label]="'Preços encontrados para ' + productName + '. Selecione uma barra para abrir os detalhes da oferta.'"
+>
+  @for (offer of pricedOffers.slice(0, 4); track $index) {
+    <button
+      class="preview-bar"
+      type="button"
+      [class.is-lowest]="offer.priceValue === lowestPrice"
+      [class.is-highest]="offer.priceValue === highestPrice"
+      [style.--bar-height]="barHeight(offer) + '%'"
+      [attr.aria-label]="offerDescription(offer)"
+      [title]="offerDescription(offer)"
+      (click)="selectOffer(offer, $event)"
+    >
+      <span class="preview-tooltip">{{ offerDescription(offer) }}</span>
+      <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
+      <span class="preview-bar-label">{{ offer.store || 'Loja' }}</span>
+    </button>
+  }
+</div>

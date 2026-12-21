@@ -5,9 +5,16 @@ const logger = require("../utils/logger");
 const search = async (req, res) => {
 	const query = req.query.q ?? req.query.query;
 	const rawStart = req.query.start ?? "0";
+	const rawCategory = req.query.category;
+	const category = typeof rawCategory === "string" ? rawCategory.trim() : rawCategory;
 
 	if (typeof query !== "string" || !query.trim()) {
 		return res.status(400).json({ message: "Informe o termo de pesquisa em 'q'." });
+	}
+
+	if (rawCategory !== undefined
+		&& (typeof rawCategory !== "string" || !category || category.length > 120)) {
+		return res.status(400).json({ message: "Informe uma categoria válida para a pesquisa." });
 	}
 
 	if (typeof rawStart !== "string" || !/^\d+$/.test(rawStart)) {
@@ -20,9 +27,10 @@ const search = async (req, res) => {
 	}
 
 	try {
-		const result = await searchGoogleProducts(query, { start });
+		const result = await searchGoogleProducts(query, { start, category });
 		logger.info("Pesquisa realizada", {
 			query,
+			category: category ?? null,
 			start,
 			productCount: result.products.length,
 			webResultCount: result.webResults.length,
