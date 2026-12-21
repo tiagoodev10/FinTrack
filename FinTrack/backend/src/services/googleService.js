@@ -211,23 +211,30 @@ const normalizeWebResult = (item) => ({
  */
 const searchGoogleProducts = async (
 	query,
-	{ start = 0, country = "br", language = "pt", signal } = {}
+	{ start = 0, country = "br", language = "pt", signal, category } = {}
 ) => {
 	const normalizedQuery = typeof query === "string" ? query.trim() : "";
+	const normalizedCategory = typeof category === "string" ? category.trim() : "";
 
 	if (!normalizedQuery) {
 		throw new Error("A consulta de pesquisa não pode estar vazia.");
 	}
+	if (category !== undefined && typeof category !== "string") {
+		throw new TypeError("A categoria de pesquisa deve ser um texto.");
+	}
+	const providerQuery = normalizedCategory
+		? `${normalizedQuery} ${normalizedCategory}`
+		: normalizedQuery;
 
 	const [shoppingResult, webResult] = await Promise.allSettled([
-		searchSerpApi(normalizedQuery, {
+		searchSerpApi(providerQuery, {
 			engine: "google_shopping",
 			start,
 			country,
 			language,
 			signal
 		}),
-		searchGoogle(normalizedQuery, {
+		searchGoogle(providerQuery, {
 			num: 10,
 			start: start + 1,
 			signal

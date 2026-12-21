@@ -67,59 +67,75 @@
           </div>
         </div>
 
-        <aside class="hero-preview" [attr.aria-label]="bestOffer ? 'Menor preço encontrado para ' + productName : 'Pesquisa de preços reais'">
-          @if (bestOffer; as best) {
-          <div class="preview-top">
-            <span class="preview-status"><i></i> RESULTADO DA PESQUISA</span>
-            <button class="preview-mark" type="button" aria-label="Abrir comparação completa" title="Abrir comparação completa" (click)="openOffer(best, $event)">↗</button>
-          </div>
-          <div class="preview-product">
-            <img class="preview-product-image" [src]="best.imageUrl || ''" [alt]="best.title" [hidden]="!best.imageUrl" (error)="showImageFallback($event)">
-            <span><strong>{{ best.title }}</strong><small>{{ best.store || 'Loja não informada' }}</small></span>
-          </div>
-          <div class="preview-price">
-            <div><strong>{{ displayPrice(best) }}</strong><span>menor preço encontrado</span></div>
-          </div>
-          <div class="preview-chart" role="group" [attr.aria-label]="'Preços encontrados para ' + productName + '. Selecione uma barra para abrir os detalhes da oferta.'">
-            @for (offer of pricedOffers.slice(0, 4); track $index) {
-              <button
-                class="preview-bar"
-                type="button"
-                [class.is-lowest]="offer.priceValue === lowestPrice"
-                [class.is-highest]="offer.priceValue === highestPrice"
-                [style.--bar-height]="barHeight(offer) + '%'"
-                [attr.aria-label]="offerDescription(offer)"
-                [title]="offerDescription(offer)"
-                (click)="openOffer(offer, $event)"
-              >
-                <span class="preview-tooltip">{{ offerDescription(offer) }}</span>
-                <span class="preview-bar-track"><span class="preview-bar-fill"></span></span>
-                <span class="preview-bar-label">{{ offer.store || 'Loja' }}</span>
-              </button>
-            }
-          </div>
-          <div class="preview-foot">
-            <span class="preview-store-mark">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
-            <span>
-              @if (best.storeUrl) {
-                <a class="store-home-link" [href]="best.storeUrl" [attr.aria-label]="'Acessar loja oficial: ' + (best.store || 'Loja')" title="Acessar loja oficial" target="_blank" rel="noopener noreferrer"><strong>{{ best.store || 'Loja não informada' }}</strong></a>
-              } @else {
-                <strong>{{ best.store || 'Loja não informada' }}</strong>
-              }
-              <small>Menor preço encontrado</small>
-            </span>
-            <span class="preview-check" aria-hidden="true">✓</span>
-          </div>
-          } @else {
-            <div class="preview-top">
-              <span class="preview-status"><i></i> PREÇOS ATUALIZADOS</span>
+        <div class="hero-preview-column">
+          <div class="hero-preview-shell" [class.is-flipped]="flippedCategory !== null" [attr.aria-label]="flippedCategory ? 'Pesquisa da categoria ' + flippedCategory : (bestOffer ? 'Menor preço encontrado para ' + productName : 'Pesquisa de preços reais')">
+            <div class="hero-preview-inner">
+              <aside class="hero-preview hero-preview-front" [attr.aria-hidden]="flippedCategory !== null">
+                @if (bestOffer; as best) {
+                  <div class="preview-top">
+                    <span class="preview-status"><i></i> RESULTADO DA PESQUISA</span>
+                    <button class="preview-mark" type="button" aria-label="Abrir comparação completa" title="Abrir comparação completa" (click)="openOffer(best, $event)">↗</button>
+                  </div>
+                  <div class="preview-product">
+                    <img class="preview-product-image" [src]="best.imageUrl || ''" [alt]="best.title" [hidden]="!best.imageUrl" (error)="showImageFallback($event)">
+                    <span><strong>{{ best.title }}</strong><small>{{ best.store || 'Loja não informada' }}</small></span>
+                  </div>
+                  <div class="preview-price">
+                    <div><strong>{{ displayPrice(best) }}</strong><span>menor preço encontrado</span></div>
+                  </div>
+                  <app-preview-chart
+                    [offers]="pricedOffers"
+                    [productName]="productName"
+                    (offerSelected)="openOffer($event.offer, $event.event)"
+                  />
+                  <div class="preview-foot">
+                    <span class="preview-store-mark">{{ (best.store || 'L').slice(0, 1).toUpperCase() }}</span>
+                    <span>
+                      @if (best.storeUrl) {
+                        <a class="store-home-link" [href]="best.storeUrl" [attr.aria-label]="'Acessar loja oficial: ' + (best.store || 'Loja')" title="Acessar loja oficial" target="_blank" rel="noopener noreferrer"><strong>{{ best.store || 'Loja não informada' }}</strong></a>
+                      } @else {
+                        <strong>{{ best.store || 'Loja não informada' }}</strong>
+                      }
+                      <small>Menor preço encontrado</small>
+                    </span>
+                    <span class="preview-check" aria-hidden="true">✓</span>
+                  </div>
+                } @else {
+                  <div class="preview-top">
+                    <span class="preview-status"><i></i> PREÇOS ATUALIZADOS</span>
+                  </div>
+                  <div class="preview-product">
+                    <span class="preview-product-icon" aria-hidden="true">🔎</span>
+                    <span><strong>Compare ofertas reais</strong><small>Pesquise para ver preços e imagens encontrados agora.</small></span>
+                  </div>
+                }
+              </aside>
+              <aside class="hero-preview hero-preview-back" [attr.aria-hidden]="flippedCategory === null">
+                <div class="hero-back-header">
+                  <div>
+                    <span class="hero-back-kicker"><i></i> CATEGORIA SELECIONADA</span>
+                    <strong>{{ flippedCategory || 'Categoria' }}</strong>
+                  </div>
+                  <button type="button" class="hero-back-close" aria-label="Voltar ao card de produtos atualizados" (click)="closeHeroPreview()">×</button>
+                </div>
+                @if (searchLoading) {
+                  <p class="hero-back-status" role="status">Buscando ofertas...</p>
+                } @else if (hasSearched && pricedOffers.length) {
+                  <app-preview-chart
+                    [offers]="pricedOffers"
+                    [productName]="flippedCategory || productName"
+                    (offerSelected)="openOffer($event.offer, $event.event)"
+                  />
+                } @else {
+                  <p class="hero-back-status">{{ hasSearched ? 'Nenhuma oferta encontrada.' : 'Pesquise um produto para comparar preços nesta categoria.' }}</p>
+                }
+              </aside>
             </div>
-            <div class="preview-product">
-              <span class="preview-product-icon" aria-hidden="true">🔎</span>
-              <span><strong>Compare ofertas reais</strong><small>Pesquise para ver preços e imagens encontrados agora.</small></span>
-            </div>
+          </div>
+          @if (selectedCategory && !hasSearched) {
+            <p class="category-search-prompt" role="status">Digite um produto e clique em “Buscar preços” para ver ofertas de {{ selectedCategory.name }}.</p>
           }
-        </aside>
+        </div>
       </div>
       <div class="hero-bottom-line" aria-hidden="true"></div>
     </section>
@@ -141,7 +157,9 @@
                 type="button"
                 [style.background-image]="'linear-gradient(180deg, rgba(9, 17, 12, .08) 5%, rgba(9, 17, 12, .82) 100%), url(' + category.image + ')'"
                 [attr.aria-label]="'Pesquisar ' + category.query"
-                (click)="searchFor(category.query)"
+                [attr.aria-pressed]="selectedCategory?.id === category.id"
+                [class.is-selected]="selectedCategory?.id === category.id"
+                (click)="selectCategory(category)"
               >
                 <span>{{ category.name }}</span>
                 <small>Explorar <span aria-hidden="true">→</span></small>
@@ -168,6 +186,9 @@
         <div>
           <div class="section-kicker"><span></span> COMPARAÇÃO DE PREÇOS</div>
           <h2 id="results-title">Ofertas para <span>{{ productName || 'seu produto' }}</span></h2>
+          @if (selectedCategory; as category) {
+            <p class="results-subtitle">Categoria: {{ category.name }} · <button type="button" class="suggestion-chip" (click)="clearCategoryFilter()">Remover filtro</button></p>
+          }
           <p class="results-subtitle">Preços e imagens retornados pela pesquisa atual.</p>
         </div>
         <div class="result-count" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span>{{ offers.length }} resultados</span></div>

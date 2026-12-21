@@ -194,4 +194,27 @@ describe("Google Shopping currency normalization", () => {
 			storeUrl: null
 		}));
 	});
+
+	it("adds the requested category to both provider searches without locally classifying results", async () => {
+		searchSerpApi.mockResolvedValueOnce({
+			shopping_results: [
+				{ product_id: "phone", title: "Smartphone Android", price: "R$ 900,00", extracted_price: 900 },
+				{ product_id: "laptop", title: "Model T14", product_category: "Electronics > Computers", price: "R$ 4.000,00", extracted_price: 4000 },
+				{ product_id: "coffee", title: "Café em grãos", price: "R$ 30,00", extracted_price: 30 }
+			]
+		});
+		searchGoogle.mockResolvedValueOnce({
+			items: [
+				{ title: "Notebook em oferta", snippet: "Tecnologia para o dia a dia" },
+				{ title: "Café especial", snippet: "Alimentos selecionados" }
+			]
+		});
+
+		const result = await searchGoogleProducts("oferta", { category: "tecnologia e computadores" });
+
+		expect(searchSerpApi).toHaveBeenCalledWith("oferta tecnologia e computadores", expect.any(Object));
+		expect(searchGoogle).toHaveBeenCalledWith("oferta tecnologia e computadores", expect.any(Object));
+		expect(result.products.map((product) => product.id)).toEqual(["phone", "laptop", "coffee"]);
+		expect(result.webResults.map((item) => item.title)).toEqual(["Notebook em oferta", "Café especial"]);
+	});
 });

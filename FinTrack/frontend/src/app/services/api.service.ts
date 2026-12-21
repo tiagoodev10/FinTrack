@@ -43,9 +43,13 @@ export class ApiService {
 
   constructor(private readonly http: HttpClient) {}
 
-  searchProducts(term: string): Observable<SearchResponse> {
+  searchProducts(term: string, category?: string): Observable<SearchResponse> {
+    let params = new HttpParams().set('q', term.trim());
+    if (category) {
+      params = params.set('category', category);
+    }
     return this.http.get<SearchResponse>(`${this.baseUrl}/api/search`, {
-      params: new HttpParams().set('q', term.trim()),
+      params,
     });
   }
 
